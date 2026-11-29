@@ -250,7 +250,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      WASMTIME_VERSION: v50.0.1
+      WASMTIME_VERSION: v51.0.0
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up wasmtime
@@ -414,7 +414,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: npm install --global prettier@3.9.10
+      - run: npm install --global prettier@3.10.1
       # Prettier thinks our fragment shaders are JS-something and complains
       # about syntax errors.
       - run: npx prettier --ignore-path .gitignore --write . '!**/*.frag'
