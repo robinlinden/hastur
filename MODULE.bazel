@@ -26,12 +26,12 @@ archive_override(
 )
 
 # https://github.com/bazelbuild/rules_cc
-RULES_CC_VERSION = "0.2.27"
+RULES_CC_VERSION = "0.2.28"
 
 bazel_dep(name = "rules_cc")  # Apache-2.0
 archive_override(
     module_name = "rules_cc",
-    integrity = "sha256-a88bRtnmKcvkyW17/Fb2EDTCGTt7FgASASgupQvvXZE=",
+    integrity = "sha256-DFE0b+Xn0u4LZKZmI98HU7uzZYd+b4W4WQ6N5wRIYz4=",
     strip_prefix = "rules_cc-%s" % RULES_CC_VERSION,
     url = "https://github.com/bazelbuild/rules_cc/releases/download/{0}/rules_cc-{0}.tar.gz".format(RULES_CC_VERSION),
 )
@@ -51,22 +51,12 @@ archive_override(
 )
 
 # https://github.com/bazelbuild/rules_python
-RULES_PYTHON_VERSION = "2.4.6"
+RULES_PYTHON_VERSION = "2.5.1"
 
 bazel_dep(name = "rules_python")  # Apache-2.0
 archive_override(
     module_name = "rules_python",
-    integrity = "sha256-R2W5pKnG4PuJ9GWqxbWwrAZYnJR3FENAhZMQd3rYAac=",
-    patch_cmds = [
-        # rules_python 2.0.0 and newer incorrectly resolve parts of the
-        # py_console_script_binary dependency graph against the target
-        # configuration, leading to Bazel failing during analysis:
-        #
-        # ERROR: /home/runner/.cache/bazel/_bazel_runner/a9f0723b1e9e47cd91eaa9d5188be59d/external/rules_python++pip+hastur_pypi/glad2/BUILD.bazel:6:12: configurable attribute "actual" in @@rules_python++pip+hastur_pypi//glad2:_no_matching_repository doesn't match this configuration: No matching wheel for current configuration's Python version and platform.
-        #
-        # https://github.com/bazel-contrib/rules_python/pull/4219
-        "sed -i'' -e '78i\\\n            cfg = \"exec\",\\\n' python/private/py_console_script_gen.bzl",
-    ],
+    integrity = "sha256-aTdZ3zHnzS76RDeCB6fUh8QBRdMqVIeABa9H3uJ773I=",
     strip_prefix = "rules_python-%s" % RULES_PYTHON_VERSION,
     url = "https://github.com/bazelbuild/rules_python/releases/download/{0}/rules_python-{0}.tar.gz".format(RULES_PYTHON_VERSION),
 )
@@ -123,12 +113,12 @@ archive_override(
 )
 
 # https://github.com/bazelbuild/rules_shell
-RULES_SHELL_VERSION = "0.8.0"
+RULES_SHELL_VERSION = "0.10.0"
 
 bazel_dep(name = "rules_shell")  # Apache-2.0
 archive_override(
     module_name = "rules_shell",
-    integrity = "sha256-IHIfY5CIecCD+Uhp5hjqjU/17bkf+acqLr7jV/28NS0=",
+    integrity = "sha256-Eu34wT1GxECKhg2k/RCbWOVvaM0et1d0YpH4np6mwXw=",
     strip_prefix = "rules_shell-%s" % RULES_SHELL_VERSION,
     url = "https://github.com/bazelbuild/rules_shell/releases/download/v{0}/rules_shell-v{0}.tar.gz".format(RULES_SHELL_VERSION),
 )
@@ -314,12 +304,12 @@ EOF""",
 )
 
 # https://github.com/google/boringssl
-BORINGSSL_VERSION = "0.20261020.0"
+BORINGSSL_VERSION = "0.20261105.0"
 
 bazel_dep(name = "boringssl")  # OpenSSL + ISC
 archive_override(
     module_name = "boringssl",
-    integrity = "sha256-+0Oqx/vTI8nfofRf6SocARQkM8BbI/409h1rqLE7ZC4=",
+    integrity = "sha256-LfKyh/NAaj0vf1Hcy4LP+932z5gYEejtz//o+/AsOsQ=",
     patch_cmds = [
         # We don't run boringssl's benchmarks, so let's avoid this dependency.
         "sed -i'' -e /google_benchmark/d MODULE.bazel",
@@ -477,13 +467,13 @@ http_file(
 )
 
 # https://github.com/ocornut/imgui
-IMGUI_VERSION = "1.93.0"
+IMGUI_VERSION = "1.93.1"
 
 bazel_dep(name = "imgui")  # MIT
 archive_override(
     module_name = "imgui",
     build_file = "//third_party:imgui.BUILD",
-    integrity = "sha256-979rx25dedQNdRCWZj5sXRja8IEp3VLn97CeQlHI7u4=",
+    integrity = "sha256-qwVFY7Qnsy0wlqG9l1gT01Wqq+z+tTfxPP2p0d7f4q8=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "imgui")
@@ -630,14 +620,14 @@ EOF""",
     url = "https://github.com/gabime/spdlog/archive/v%s.tar.gz" % SPDLOG_VERSION,
 )
 
-# HEAD, last updated at 2026-10-19.
+# HEAD, last updated at 2026-11-29.
 # https://github.com/nothings/stb
-STB_VERSION = "a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d"
+STB_VERSION = "6b5799bae8a1fe3792691ef4b72ae26434c3e799"
 
 archive_override(
     module_name = "stb",
     build_file = "//third_party:stb.BUILD",
-    integrity = "sha256-rkmOEPreugwueqhsccyZicTYlSAc0muLcgYcds/eTt8=",
+    integrity = "sha256-h+ns0tLgy4+jW/WpPqbKOZlZXqTwpHOO0arAo0y9Tak=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "stb")
@@ -687,12 +677,12 @@ EOF""",
 
 # https://github.com/KhronosGroup/Vulkan-Headers
 # https://github.com/KhronosGroup/Vulkan-Hpp
-VULKAN_TAG = "1.4.367"
+VULKAN_TAG = "1.4.369"
 
 archive_override(
     module_name = "vulkan",
     build_file = "//third_party:vulkan.BUILD",
-    integrity = "sha256-DffVi132F+CmoX3sUhr0WSBnGfnHyxLQXQknVZfBb3A=",
+    integrity = "sha256-pjxu/G9hHkaqg9ZZRzmNVIpxjToyB157IjipMLOkLO0=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "vulkan")
@@ -708,7 +698,7 @@ bazel_dep(name = "vulkan_hpp")  # Apache-2.0
 archive_override(
     module_name = "vulkan_hpp",
     build_file = "//third_party:vulkan_hpp.BUILD",
-    integrity = "sha256-+5+qqbgY/O3fzEu8CJcHWRKLop+uehfbD1r00gb2bjg=",
+    integrity = "sha256-DbLlvF6MHfe/j+TUokDzRQ/zHV/fcvKwIVlkWeduRh8=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "vulkan_hpp")
@@ -720,13 +710,13 @@ EOF""",
     url = "https://github.com/KhronosGroup/Vulkan-Hpp/archive/v%s.tar.gz" % VULKAN_TAG,
 )
 
-# HEAD, last updated at 2026-07-14.
+# HEAD, last updated at 2026-11-29.
 # https://github.com/web-platform-tests/wpt/blob/master/url/resources/urltestdata.json
-WPT_REVISION = "181476aa16e8b28a07698bef3a0275fa53dd22e5"
+WPT_REVISION = "d29e99bec8fbf722fda01122834433e967427c6d"
 
 http_file(
     name = "wpt_urltestdata",
-    integrity = "sha256-NVyfHl80quZrqK36vzyFP1zTDqIpZO96U+spLnl12B4=",
+    integrity = "sha256-JLg7fS8bKdBBgiyLBVyU+WHKp6KE6vAZ0NXgQNe9S+8=",
     url = "https://raw.githubusercontent.com/web-platform-tests/wpt/%s/url/resources/urltestdata.json" % WPT_REVISION,
 )
 
@@ -828,13 +818,13 @@ archive_override(
 )
 
 # https://github.com/facebook/zstd
-ZSTD_VERSION = "1.5.7"
+ZSTD_VERSION = "1.6.0"
 
 bazel_dep(name = "zstd")
 archive_override(
     module_name = "zstd",  # BSD-3-Clause
     build_file = "//third_party:zstd.BUILD",
-    integrity = "sha256-6zPlH0mhXgI5UM14Jcp0pKK0Pbg1SCWsJPwbfuCeb6M=",
+    integrity = "sha256-K6WZrioleXYnjn5x6ZhDOjh7/Riqe3hngin9XYT16bg=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "zstd")
