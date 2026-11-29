@@ -8,12 +8,12 @@ http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_
 # =========================================================
 
 # https://github.com/bazelbuild/apple_support
-APPLE_SUPPORT_VERSION = "2.11.0"
+APPLE_SUPPORT_VERSION = "2.12.0"
 
 bazel_dep(name = "apple_support", dev_dependency = True)  # Apache-2.0
 archive_override(
     module_name = "apple_support",
-    integrity = "sha256-RHUGzq2eOiw4K0eA9Pq427j2w/ffMJp5FCRyYsX1HgA=",
+    integrity = "sha256-LBmQwnWkUa4gwUVQdwY4qUj9AJbh9PnDj+HPn7I1K88=",
     url = "https://github.com/bazelbuild/apple_support/releases/download/{0}/apple_support.{0}.tar.gz".format(APPLE_SUPPORT_VERSION),
 )
 
@@ -97,10 +97,12 @@ archive_override(
 )
 
 # https://github.com/bazelbuild/rules_pkg
+RULES_PKG_VERSION = "1.4.0"
+
 archive_override(
     module_name = "rules_pkg",
-    integrity = "sha256-5B7KIznR04uCS49/roHKJIhfLZEBEkO9EICshdy5o6M=",
-    url = "https://github.com/bazelbuild/rules_pkg/releases/download/1.3/rules_pkg-1.3.0.tar.gz",
+    integrity = "sha256-nUkJ+9QKEF2ShxlykQ9YNZ45z5zE4QmsouJynIsMvsw=",
+    url = "https://github.com/bazelbuild/rules_pkg/releases/download/{0}/rules_pkg-{0}.tar.gz".format(RULES_PKG_VERSION),
 )
 
 # https://github.com/bazelbuild/rules_proto
@@ -142,11 +144,11 @@ archive_override(
 # =========================================================
 
 # https://github.com/bazel-contrib/bazel_features
-BAZEL_FEATURES_VERSION = "1.54.1"
+BAZEL_FEATURES_VERSION = "1.56.0"
 
 archive_override(
     module_name = "bazel_features",
-    integrity = "sha256-eQtmDJyzWtuRBxpPbmLSmYinODy7lIs5qnwAZe6h4DU=",
+    integrity = "sha256-B4jPEq4WEJHjKKmykguW0gsBFnSc634rot2YO+emyQo=",
     strip_prefix = "bazel_features-%s" % BAZEL_FEATURES_VERSION,
     url = "https://github.com/bazel-contrib/bazel_features/releases/download/v{0}/bazel_features-v{0}.tar.gz".format(BAZEL_FEATURES_VERSION),
 )
@@ -242,11 +244,11 @@ archive_override(
 )
 
 # https://github.com/jvolkman/toml.bzl
-TOML_BZL_VERSION = "0.5.0"
+TOML_BZL_VERSION = "0.6.1"
 
 archive_override(
     module_name = "toml.bzl",
-    integrity = "sha256-tb/dXFSIrTfWDbGI0tF7wJP3GbiLIIhs6fsJK/9rDmc=",
+    integrity = "sha256-0mXAYRnaMIOgbWiYNDgITAIhQu2PllUYzpRSmEpbpgM=",
     strip_prefix = "toml.bzl-%s" % TOML_BZL_VERSION,
     url = "https://github.com/jvolkman/toml.bzl/releases/download/v{0}/toml.bzl-v{0}.tar.gz".format(TOML_BZL_VERSION),
 )
