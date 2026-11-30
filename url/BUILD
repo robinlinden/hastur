@@ -123,6 +123,8 @@ cc_fuzz_test(
     tags = [
         "no-asan",
         "no-cross",
+        # cc_fuzz_test doesn't get along w/ --run_under.
+        "no-valgrind",
     ],
     target_compatible_with = HASTUR_FUZZ_PLATFORMS,
     deps = [":url"],

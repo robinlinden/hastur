@@ -59,7 +59,11 @@ alias(
     testonly = True,
     srcs = [src],
     copts = HASTUR_COPTS,
-    tags = ["no-cross"],
+    tags = [
+        "no-cross",
+        # cc_fuzz_test doesn't get along w/ --run_under.
+        "no-valgrind",
+    ],
     target_compatible_with = HASTUR_FUZZ_PLATFORMS,
     deps = [":%s" % src.removesuffix("_fuzz_test.cpp")],
 ) for src in glob(["*_fuzz_test.cpp"])]
