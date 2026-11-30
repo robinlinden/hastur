@@ -36,7 +36,9 @@ jobs:
             os: ubuntu-26.04
             compiler: gcc
             version: 15
-            apt: g++-15
+            bazel: --config honggfuzz
+            apt: g++-15 libunwind-dev libblocksruntime-dev
+            fuzz: true
 
           - name: gcc-16
             os: ubuntu-26.04
