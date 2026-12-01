@@ -766,26 +766,94 @@ std::optional<std::vector<instructions::Instruction>> parse_instructions(std::is
     }
 }
 
+// https://webassembly.github.io/spec/core/binary/modules.html#sections
+enum class SectionId : std::uint8_t {
+    Custom,
+    Type,
+    Import,
+    Function,
+    Table,
+    Memory,
+    Global,
+    Export,
+    Start,
+    Element,
+    Code,
+    Data,
+    DataCount,
+};
+
+std::optional<SectionId> as_section_id(std::uint8_t id) {
+    switch (id) {
+        using enum wasm::SectionId;
+        case 0:
+            return Custom;
+        case 1:
+            return Type;
+        case 2:
+            return Import;
+        case 3:
+            return Function;
+        case 4:
+            return Table;
+        case 5:
+            return Memory;
+        case 6:
+            return Global;
+        case 7:
+            return Export;
+        case 8:
+            return Start;
+        case 9:
+            return Element;
+        case 10:
+            return Code;
+        case 11:
+            return Data;
+        case 12:
+            return DataCount;
+        default:
+            return std::nullopt;
+    }
+}
+
+std::string_view to_string(SectionId id) {
+    switch (id) {
+        using enum wasm::SectionId;
+        case Custom:
+            return "Custom";
+        case Type:
+            return "Type";
+        case Import:
+            return "Import";
+        case Function:
+            return "Function";
+        case Table:
+            return "Table";
+        case Memory:
+            return "Memory";
+        case Global:
+            return "Global";
+        case Export:
+            return "Export";
+        case Start:
+            return "Start";
+        case Element:
+            return "Element";
+        case Code:
+            return "Code";
+        case Data:
+            return "Data";
+        case DataCount:
+            return "DataCount";
+    }
+
+    return "Unknown";
+}
+
 } // namespace
 
 std::expected<Module, ModuleParseError> ByteCodeParser::parse_module(std::istream &is) {
-    // https://webassembly.github.io/spec/core/binary/modules.html#sections
-    enum class SectionId : std::uint8_t {
-        Custom = 0,
-        Type = 1,
-        Import = 2,
-        Function = 3,
-        Table = 4,
-        Memory = 5,
-        Global = 6,
-        Export = 7,
-        Start = 8,
-        Element = 9,
-        Code = 10,
-        Data = 11,
-        DataCount = 12,
-    };
-
     std::string buf;
 
     // https://webassembly.github.io/spec/core/binary/modules.html#binary-magic
@@ -813,7 +881,8 @@ std::expected<Module, ModuleParseError> ByteCodeParser::parse_module(std::istrea
             break;
         }
 
-        if (id_byte < static_cast<int>(SectionId::Custom) || id_byte > static_cast<int>(SectionId::DataCount)) {
+        auto id = as_section_id(id_byte);
+        if (!id.has_value()) {
             return std::unexpected{ModuleParseError::InvalidSectionId};
         }
 
@@ -825,8 +894,7 @@ std::expected<Module, ModuleParseError> ByteCodeParser::parse_module(std::istrea
             return std::unexpected{ModuleParseError::InvalidSize};
         }
 
-        auto id = static_cast<SectionId>(id_byte);
-        switch (id) {
+        switch (*id) {
             case SectionId::Custom: {
                 auto before = static_cast<std::int64_t>(is.tellg());
                 auto name = parse<std::string>(is);
@@ -924,7 +992,7 @@ std::expected<Module, ModuleParseError> ByteCodeParser::parse_module(std::istrea
                 break;
             }
             default:
-                std::cerr << "Unhandled section: " << static_cast<int>(id) << '\n';
+                std::cerr << "Unhandled section: " << to_string(*id) << '\n';
                 // Uncomment if you want to skip past unhandled sections for e.g. debugging.
                 // is.seekg(*size, std::ios::cur);
                 // break;
