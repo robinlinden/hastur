@@ -781,6 +781,7 @@ enum class SectionId : std::uint8_t {
     Code,
     Data,
     DataCount,
+    Tag,
 };
 
 std::optional<SectionId> as_section_id(std::uint8_t id) {
@@ -812,6 +813,8 @@ std::optional<SectionId> as_section_id(std::uint8_t id) {
             return Data;
         case 12:
             return DataCount;
+        case 13:
+            return Tag;
         default:
             return std::nullopt;
     }
@@ -846,6 +849,8 @@ std::string_view to_string(SectionId id) {
             return "Data";
         case DataCount:
             return "DataCount";
+        case Tag:
+            return "Tag";
     }
 
     return "Unknown";
