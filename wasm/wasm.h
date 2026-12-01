@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023-2024 Robin Lindén <dev@robinlinden.eu>
+// SPDX-FileCopyrightText: 2023-2026 Robin Lindén <dev@robinlinden.eu>
 //
 // SPDX-License-Identifier: BSD-2-Clause
 
@@ -168,6 +168,17 @@ struct DataCountSection {
     [[nodiscard]] bool operator==(DataCountSection const &) const = default;
 };
 
+// https://webassembly.github.io/spec/core/binary/modules.html#tag-section
+struct TagSection {
+    struct Tag {
+        TypeIdx type_idx{};
+        [[nodiscard]] bool operator==(Tag const &) const = default;
+    };
+
+    std::vector<Tag> tags;
+    [[nodiscard]] bool operator==(TagSection const &) const = default;
+};
+
 // https://webassembly.github.io/spec/core/syntax/modules.html
 struct Module {
     std::vector<CustomSection> custom_sections;
@@ -184,6 +195,7 @@ struct Module {
     std::optional<CodeSection> code_section;
     std::optional<DataSection> data_section;
     std::optional<DataCountSection> data_count_section;
+    std::optional<TagSection> tag_section;
 
     [[nodiscard]] bool operator==(Module const &) const = default;
 };

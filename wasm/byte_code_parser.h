@@ -29,6 +29,7 @@ enum class ModuleParseError : std::uint8_t {
     InvalidCodeSection,
     InvalidDataSection,
     InvalidDataCountSection,
+    InvalidTagSection,
     UnhandledSection,
 };
 
@@ -68,6 +69,8 @@ constexpr std::string_view to_string(ModuleParseError e) {
             return "Invalid data section";
         case ModuleParseError::InvalidDataCountSection:
             return "Invalid data count section";
+        case ModuleParseError::InvalidTagSection:
+            return "Invalid tag section";
         case ModuleParseError::UnhandledSection:
             return "Unhandled section";
     }

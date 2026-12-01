@@ -322,6 +322,21 @@ std::optional<DataSection::Data> parse(std::istream &is) {
     }};
 }
 
+// https://webassembly.github.io/spec/core/binary/modules.html#tag-section
+template<>
+std::optional<TagSection::Tag> parse(std::istream &is) {
+    if (std::uint8_t attribute{}; !is.read(reinterpret_cast<char *>(&attribute), sizeof(attribute)) || attribute != 0) {
+        return std::nullopt;
+    }
+
+    auto type_idx = parse<TypeIdx>(is);
+    if (!type_idx.has_value()) {
+        return std::nullopt;
+    }
+
+    return TagSection::Tag{.type_idx = *type_idx};
+}
+
 // https://webassembly.github.io/spec/core/binary/modules.html#binary-import
 template<>
 std::optional<Import> parse(std::istream &is) {
@@ -505,6 +520,14 @@ std::optional<CodeSection> parse_code_section(std::istream &is) {
 std::optional<DataSection> parse_data_section(std::istream &is) {
     if (auto data_entries = parse_vector<DataSection::Data>(is)) {
         return DataSection{.data = *std::move(data_entries)};
+    }
+
+    return std::nullopt;
+}
+
+std::optional<TagSection> parse_tag_section(std::istream &is) {
+    if (auto tags = parse_vector<TagSection::Tag>(is)) {
+        return TagSection{.tags = std::move(*tags)};
     }
 
     return std::nullopt;
@@ -996,6 +1019,12 @@ std::expected<Module, ModuleParseError> ByteCodeParser::parse_module(std::istrea
                 };
                 break;
             }
+            case SectionId::Tag:
+                module.tag_section = parse_tag_section(is);
+                if (!module.tag_section) {
+                    return std::unexpected{ModuleParseError::InvalidTagSection};
+                }
+                break;
             default:
                 std::cerr << "Unhandled section: " << to_string(*id) << '\n';
                 // Uncomment if you want to skip past unhandled sections for e.g. debugging.
