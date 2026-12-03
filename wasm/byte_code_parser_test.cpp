@@ -43,6 +43,7 @@ enum class SectionId : std::uint8_t {
     Code = 10,
     Data = 11,
     DataCount = 12,
+    Tag = 13,
 };
 
 std::stringstream make_module_bytes(SectionId id, std::vector<std::uint8_t> const &section_content) {
@@ -756,6 +757,38 @@ void data_count_tests(etest::Suite &s) {
     });
 }
 
+void tag_section_tests(etest::Suite &s) {
+    s.add_test("tag section, empty", [](etest::IActions &a) {
+        auto module = ByteCodeParser::parse_module(make_module_bytes(SectionId::Tag, {0})).value();
+        a.expect_eq(module.tag_section, wasm::TagSection{});
+    });
+
+    s.add_test("tag section, one tag", [](etest::IActions &a) {
+        auto module = ByteCodeParser::parse_module(make_module_bytes(SectionId::Tag, {1, 0, 42})).value();
+        a.expect_eq(module.tag_section, wasm::TagSection{.tags{{.type_idx = 42}}});
+    });
+
+    s.add_test("tag section, multiple tags", [](etest::IActions &a) {
+        auto module = ByteCodeParser::parse_module(make_module_bytes(SectionId::Tag, {2, 0, 3, 0, 9})).value();
+        a.expect_eq(module.tag_section, wasm::TagSection{.tags{{.type_idx = 3}, {.type_idx = 9}}});
+    });
+
+    s.add_test("tag section, missing count", [](etest::IActions &a) {
+        auto module = ByteCodeParser::parse_module(make_module_bytes(SectionId::Tag, {}));
+        a.expect_eq(module, std::unexpected{wasm::ModuleParseError::InvalidTagSection});
+    });
+
+    s.add_test("tag section, missing tag type", [](etest::IActions &a) {
+        auto module = ByteCodeParser::parse_module(make_module_bytes(SectionId::Tag, {1, 0}));
+        a.expect_eq(module, std::unexpected{wasm::ModuleParseError::InvalidTagSection});
+    });
+
+    s.add_test("tag section, invalid attribute", [](etest::IActions &a) {
+        auto module = ByteCodeParser::parse_module(make_module_bytes(SectionId::Tag, {1, 1, 237}));
+        a.expect_eq(module, std::unexpected{wasm::ModuleParseError::InvalidTagSection});
+    });
+}
+
 } // namespace
 
 int main() {
@@ -780,7 +813,7 @@ int main() {
     });
 
     s.add_test("invalid section id", [](etest::IActions &a) {
-        auto wasm_bytes = std::stringstream{"\0asm\1\0\0\0\x0d"s};
+        auto wasm_bytes = std::stringstream{"\0asm\1\0\0\0\x0e"s};
         a.expect_eq(ByteCodeParser::parse_module(std::move(wasm_bytes)),
                 std::unexpected{wasm::ModuleParseError::InvalidSectionId});
     });
@@ -815,6 +848,7 @@ int main() {
     code_section_tests(s);
     data_tests(s);
     data_count_tests(s);
+    tag_section_tests(s);
 
     return s.run();
 }
