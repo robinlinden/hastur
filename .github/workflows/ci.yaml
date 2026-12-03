@@ -26,7 +26,10 @@ jobs:
             os: ubuntu-24.04
             compiler: gcc
             version: 14
-            bazel: -c dbg --test_timeout=120 --run_under="valgrind --leak-check=full --errors-for-leak-kinds=all --error-exitcode=1 --track-origins=yes --show-leak-kinds=all --num-callers=32" --test_tag_filters=-no-valgrind
+            # TODO(robinlinden): Investigate why //os:memory_test fails now.
+            # Appears to have started happening when the runners were moved from
+            # azure to aws: https://github.com/robinlinden/hastur/issues/1561
+            bazel: -c dbg --test_timeout=120 --run_under="valgrind --leak-check=full --errors-for-leak-kinds=all --error-exitcode=1 --track-origins=yes --show-leak-kinds=all --num-callers=32" --test_tag_filters=-no-valgrind -- -//os:memory_test
             apt: valgrind
 
           - name: gcc-15
