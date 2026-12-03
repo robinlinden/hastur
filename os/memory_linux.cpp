@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023-2024 Robin Lindén <dev@robinlinden.eu>
+// SPDX-FileCopyrightText: 2023-2026 Robin Lindén <dev@robinlinden.eu>
 //
 // SPDX-License-Identifier: BSD-2-Clause
 
@@ -56,7 +56,7 @@ std::optional<ExecutableMemory> ExecutableMemory::allocate_containing(std::span<
     std::memset(memory, kScrubByte, kUbsanOverreadWorkaroundSize);
     std::memcpy(memory + kUbsanOverreadWorkaroundSize, data.data(), data.size());
 
-    if (mprotect(memory, data.size(), PROT_EXEC) != 0) {
+    if (mprotect(memory, data.size(), PROT_READ | PROT_EXEC) != 0) {
         if (munmap(memory, data.size()) != 0) {
             std::abort();
         }
