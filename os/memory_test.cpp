@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <optional>
 
+#include <print>
+
 #ifdef __linux__
 #include <unistd.h>
 
@@ -86,28 +88,34 @@ int main() {
 
         auto single_page_exec_memory = os::ExecutableMemory::allocate_containing(data);
         a.require(single_page_exec_memory.has_value());
+        std::println(stderr, "1");
 #ifdef AMD64
         using Fn = std::int32_t (*)();
         auto get_42 = reinterpret_cast<Fn>(single_page_exec_memory->ptr());
         a.expect_eq(get_42(), 42);
+        std::println(stderr, "2");
 #endif
 
         data.insert(data.begin(), 1, 0x90); // NOP
         assert(data.size() > page_size);
         auto two_page_exec_memory = os::ExecutableMemory::allocate_containing(data);
         a.require(two_page_exec_memory.has_value());
+        std::println(stderr, "3");
 #ifdef AMD64
         get_42 = reinterpret_cast<Fn>(two_page_exec_memory->ptr());
         a.expect_eq(get_42(), 42);
+        std::println(stderr, "4");
 #endif
 
         data.erase(data.begin(), std::next(data.begin(), 4));
         assert(data.size() < page_size);
         auto not_quite_one_page_exec_memory = os::ExecutableMemory::allocate_containing(data);
+        std::println(stderr, "5");
         a.require(not_quite_one_page_exec_memory.has_value());
 #ifdef AMD64
         get_42 = reinterpret_cast<Fn>(not_quite_one_page_exec_memory->ptr());
         a.expect_eq(get_42(), 42);
+        std::println(stderr, "6");
 #endif
     });
 
