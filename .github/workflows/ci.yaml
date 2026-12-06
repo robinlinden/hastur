@@ -26,14 +26,19 @@ jobs:
             os: ubuntu-24.04
             compiler: gcc
             version: 14
-            bazel: -c dbg --test_timeout=120 --run_under="valgrind --leak-check=full --errors-for-leak-kinds=all --error-exitcode=1 --track-origins=yes --show-leak-kinds=all --num-callers=32" --test_tag_filters=-no-valgrind
+            # TODO(robinlinden): --run_under doesn't get along w/ our fuzz-test
+            # setup, we currently exclude them using the no-cross tag, but it
+            # would be nice to run fuzzing under valgrind as well.
+            bazel: -c dbg --test_timeout=120 --run_under="valgrind --leak-check=full --errors-for-leak-kinds=all --error-exitcode=1 --track-origins=yes --show-leak-kinds=all --num-callers=32" --test_tag_filters=-no-valgrind,-no-cross
             apt: valgrind
 
           - name: gcc-15
             os: ubuntu-26.04
             compiler: gcc
             version: 15
-            apt: g++-15
+            bazel: --config honggfuzz
+            apt: g++-15 libunwind-dev libblocksruntime-dev
+            fuzz: true
 
           - name: gcc-16
             os: ubuntu-26.04
