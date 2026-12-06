@@ -27,9 +27,11 @@ namespace css2 {
 
 namespace {
 
-constexpr bool is_ident_start_code_point(char c) {
-    // TODO(mkiael): Handle non-ascii code point
-    return util::is_alpha(c) || c == '_';
+// https://www.w3.org/TR/css-syntax-3/#ident-start-code-point
+// https://www.w3.org/TR/css-syntax-3/#non-ascii-ident-code-point
+constexpr bool is_ident_start_code_point(unsigned char c) {
+    // TODO(mkiael): Handle non-ascii code point. Currently this allows too much.
+    return util::is_alpha(c) || c == '_' || c >= 0x80;
 }
 
 constexpr bool is_ident_code_point(char c) {

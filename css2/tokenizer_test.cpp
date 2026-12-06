@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021-2025 Robin Lindén <dev@robinlinden.eu>
+// SPDX-FileCopyrightText: 2021-2026 Robin Lindén <dev@robinlinden.eu>
 // SPDX-FileCopyrightText: 2022 Mikael Larsson <c.mikael.larsson@gmail.com>
 //
 // SPDX-License-Identifier: BSD-2-Clause
@@ -227,6 +227,11 @@ int main() {
         auto output = run_tokenizer(a, "foo");
 
         expect_token(output, IdentToken{"foo"});
+    });
+
+    s.add_test("ident w/ non-ascii", [](etest::IActions &a) {
+        auto output = run_tokenizer(a, kReplacementCharacter);
+        expect_token(output, IdentToken{kReplacementCharacter});
     });
 
     s.add_test("ident token with digit", [](etest::IActions &a) {
