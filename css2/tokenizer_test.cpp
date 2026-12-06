@@ -180,6 +180,28 @@ int main() {
         expect_token(output, WhitespaceToken{});
     });
 
+    s.add_test("CR/CRLF -> LF", [](etest::IActions &a) {
+        auto output = run_tokenizer(a, "a\rb\r\nc");
+
+        expect_token(output, IdentToken{"a"});
+        expect_token(output, WhitespaceToken{});
+        expect_token(output, IdentToken{"b"});
+        expect_token(output, WhitespaceToken{});
+        expect_token(output, IdentToken{"c"});
+    });
+
+    s.add_test("FF -> LF", [](etest::IActions &a) {
+        auto output = run_tokenizer(a, "a\f");
+
+        expect_token(output, IdentToken{"a"});
+        expect_token(output, WhitespaceToken{});
+    });
+
+    s.add_test("NUL -> replacement character", [](etest::IActions &a) {
+        auto output = run_tokenizer(a, "foo\0bar"sv);
+        expect_token(output, IdentToken{"foo"s + kReplacementCharacter + "bar"});
+    });
+
     s.add_test("single quoted string", [](etest::IActions &a) {
         auto output = run_tokenizer(a, "'this is a string'");
 

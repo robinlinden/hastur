@@ -34,17 +34,18 @@ std::string_view to_string(ParseError);
 class Tokenizer {
 public:
     Tokenizer(std::string_view input, std::function<void(Token &&)> on_emit, std::function<void(ParseError)> on_error)
-        : input_(input), on_emit_(std::move(on_emit)), on_error_(std::move(on_error)) {}
+        : input_(preprocess(input)), on_emit_(std::move(on_emit)), on_error_(std::move(on_error)) {}
 
     void run();
 
 private:
-    std::string_view input_;
+    std::string input_;
     std::size_t pos_{0};
 
     std::function<void(Token &&)> on_emit_;
     std::function<void(ParseError)> on_error_;
 
+    [[nodiscard]] static std::string preprocess(std::string_view);
     void emit(ParseError);
     void emit(Token &&);
     std::optional<char> consume_next_input_character();
