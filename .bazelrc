@@ -167,6 +167,7 @@ build:buildbuddy-cache-common --nolegacy_important_outputs
 build:buildbuddy-cache-common --noslim_profile
 build:buildbuddy-cache-common --experimental_profile_include_target_label
 build:buildbuddy-cache-common --experimental_profile_include_primary_output
+build:buildbuddy-cache-common --experimental_remote_cache_chunking
 build:buildbuddy-cache --config=buildbuddy-cache-common
 build:buildbuddy-cache --noremote_upload_local_results
 build:buildbuddy-cache-upload --config=buildbuddy-cache-common
