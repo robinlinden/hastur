@@ -1699,7 +1699,7 @@ std::optional<std::string> UrlParser::parse_opaque_host(std::string_view input) 
             validation_error(ValidationError::InvalidUrlUnit);
         }
 
-        if (tmp[0] == '%' && tmp.size() > 2 && (!util::is_hex_digit(tmp[1]) || !util::is_hex_digit(tmp[2]))) {
+        if (tmp[0] == '%' && (tmp.size() <= 2 || (!util::is_hex_digit(tmp[1]) || !util::is_hex_digit(tmp[2])))) {
             validation_error(ValidationError::InvalidUrlUnit);
         }
 

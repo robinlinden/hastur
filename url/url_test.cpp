@@ -809,6 +809,21 @@ int main() {
         a.expect(errors.empty());
     });
 
+    s.add_test("opaque host w/ invalid incomplete url unit", [](etest::IActions &a) {
+        auto [url, errors] = parse_url("gray://hat%");
+        a.expect_eq(url,
+                url::Url{
+                        .scheme = "gray",
+                        .host{
+                                url::Host{
+                                        .type = url::HostType::Opaque,
+                                        .data = "hat%",
+                                },
+                        },
+                });
+        a.expect_eq(errors, std::vector{url::ValidationError::InvalidUrlUnit});
+    });
+
     int ret = s.run();
 
     url::icu_cleanup();
