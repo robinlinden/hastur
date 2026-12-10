@@ -490,13 +490,10 @@ private:
                                 return low_surrogate;
                             }
 
-                            if (!unicode::is_low_surrogate(*low_surrogate)) {
+                            auto code_point = unicode::utf16_surrogate_pair_to_code_point(*code_unit, *low_surrogate);
+                            if (!code_point) {
                                 return std::unexpected{Error::UnpairedSurrogate};
                             }
-
-                            auto code_point = unicode::utf16_surrogate_pair_to_code_point(*code_unit, *low_surrogate);
-                            // We always pass a high and low surrogate, so this should always succeed.
-                            assert(code_point.has_value());
 
                             auto utf8 = unicode::to_utf8(*code_point);
                             // The only error-checking in to_utf8 is to make sure
