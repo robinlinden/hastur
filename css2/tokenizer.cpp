@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cassert>
 #include <charconv>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -27,9 +28,13 @@ namespace css2 {
 
 namespace {
 
-constexpr bool is_ident_start_code_point(char c) {
-    // TODO(mkiael): Handle non-ascii code point
-    return util::is_alpha(c) || c == '_';
+constexpr auto kReplacementCharacter = "\xEF\xBF\xBD";
+
+// https://www.w3.org/TR/css-syntax-3/#ident-start-code-point
+// https://www.w3.org/TR/css-syntax-3/#non-ascii-ident-code-point
+constexpr bool is_ident_start_code_point(unsigned char c) {
+    // TODO(mkiael): Handle non-ascii code point. Currently this allows too much.
+    return util::is_alpha(c) || c == '_' || c >= 0x80;
 }
 
 constexpr bool is_ident_code_point(char c) {
@@ -59,6 +64,36 @@ constexpr bool is_non_printable(char c) {
 }
 
 } // namespace
+
+// https://www.w3.org/TR/css-syntax-3/#input-preprocessing
+// TODO(robinlinden): Surrogate code points should be preprocessed away.
+std::string Tokenizer::preprocess(std::string_view input) {
+    std::string result;
+    result.reserve(input.size());
+
+    for (std::size_t i = 0; i < input.size(); ++i) {
+        switch (input[i]) {
+            case '\0':
+                result += kReplacementCharacter;
+                break;
+            case '\r':
+                result += '\n';
+                if (i + 1 < input.size() && input[i + 1] == '\n') {
+                    ++i;
+                }
+
+                break;
+            case '\f':
+                result += '\n';
+                break;
+            default:
+                result += input[i];
+                break;
+        }
+    }
+
+    return result;
+}
 
 std::string_view to_string(ParseError e) {
     switch (e) {
@@ -454,9 +489,6 @@ std::variant<std::int32_t, double> Tokenizer::consume_number(char first_byte) {
 
 // https://www.w3.org/TR/css-syntax-3/#consume-escaped-code-point
 std::string Tokenizer::consume_an_escaped_code_point() {
-    // https://www.compart.com/en/unicode/U+FFFD
-    static constexpr auto kReplacementCharacter = "\xEF\xBF\xBD";
-
     auto c = consume_next_input_character();
     if (!c) {
         emit(ParseError::EofInEscapeSequence);
