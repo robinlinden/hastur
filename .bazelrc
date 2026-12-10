@@ -49,21 +49,19 @@ build --features=skip_virtual_includes --host_features=skip_virtual_includes
 # not relying on transitive dependencies, so let's enable that!
 build:linux --features=layering_check
 
-build:linux      --cxxopt='-std=c++2b'
-build:linux --host_cxxopt='-std=c++2b'
+build:linux --cxxopt='-std=c++23' --host_cxxopt='-std=c++23'
 build:linux      --cxxopt='-fno-rtti'
 build:linux --host_cxxopt='-fno-rtti'
 
 build:macos --features=layering_check
-build:macos      --cxxopt='-std=c++2b'
-build:macos --host_cxxopt='-std=c++2b'
+build:macos --cxxopt='-std=c++23' --host_cxxopt='-std=c++23'
 build:macos      --cxxopt='-fno-rtti'
 build:macos --host_cxxopt='-fno-rtti'
 
 build:windows --enable_runfiles
 build:windows --action_env=LOCALAPPDATA # Quirk for running vswhere, remove when icu no-longer needed
 build:windows --action_env=ProgramData # Quirk for running vswhere, remove when icu no-longer needed
-build:windows --cxxopt='/std:c++23preview' --host_cxxopt='/std:c++23preview'
+build:windows --cxxopt='/std:c++23' --host_cxxopt='/std:c++23'
 build:windows --features=-default_cpp_std --host_features=-default_cpp_std
 build:windows      --cxxopt='/GR-' # Disable rtti.
 build:windows --host_cxxopt='/GR-'
@@ -79,6 +77,9 @@ build:windows --host_copt='-utf-8'
 # Undocumented right as far as I can tell, but...
 # https://github.com/bazelbuild/rules_cc/commit/1d2e4cb24d720fb86c02f080c7a8d0c447ff948b
 build:clang-cl --repo_env=USE_CLANG_CL=1
+# TODO(robinlinden): Delete once clang-cl has -std=c++23 in a release. Probably LLVM 24.
+build:clang-cl --cxxopt=-Wno-unused-command-line-argument
+build:clang-cl --cxxopt=/std:c++23preview --host_cxxopt=/std:c++23preview
 
 build:libc++      --cxxopt=-stdlib=libc++
 build:libc++ --host_cxxopt=-stdlib=libc++
