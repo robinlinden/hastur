@@ -49,21 +49,19 @@ build --features=skip_virtual_includes --host_features=skip_virtual_includes
 # not relying on transitive dependencies, so let's enable that!
 build:linux --features=layering_check
 
-build:linux      --cxxopt='-std=c++2b'
-build:linux --host_cxxopt='-std=c++2b'
+build:linux --cxxopt='-std=c++23' --host_cxxopt='-std=c++23'
 build:linux      --cxxopt='-fno-rtti'
 build:linux --host_cxxopt='-fno-rtti'
 
 build:macos --features=layering_check
-build:macos      --cxxopt='-std=c++2b'
-build:macos --host_cxxopt='-std=c++2b'
+build:macos --cxxopt='-std=c++23' --host_cxxopt='-std=c++23'
 build:macos      --cxxopt='-fno-rtti'
 build:macos --host_cxxopt='-fno-rtti'
 
 build:windows --enable_runfiles
 build:windows --action_env=LOCALAPPDATA # Quirk for running vswhere, remove when icu no-longer needed
 build:windows --action_env=ProgramData # Quirk for running vswhere, remove when icu no-longer needed
-build:windows --cxxopt='/std:c++23preview' --host_cxxopt='/std:c++23preview'
+build:windows --cxxopt='/std:c++23' --host_cxxopt='/std:c++23'
 build:windows --features=-default_cpp_std --host_features=-default_cpp_std
 build:windows      --cxxopt='/GR-' # Disable rtti.
 build:windows --host_cxxopt='/GR-'
