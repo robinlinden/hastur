@@ -204,13 +204,11 @@ private:
         if (auto c = peek(); c == '0') {
             number.push_back('0');
             std::ignore = consume();
-        } else if (c >= '1' && c <= '9') {
-            assert(c.has_value()); // clang-tidy 19 needs some help here.
+        } else if (c.has_value() && *c >= '1' && *c <= '9') {
             number.push_back(*c);
             std::ignore = consume();
 
-            for (c = peek(); c >= '0' && c <= '9'; c = peek()) {
-                assert(c.has_value()); // clang-tidy 19 needs some help here.
+            for (c = peek(); c.has_value() && *c >= '0' && *c <= '9'; c = peek()) {
                 number.push_back(*c);
                 std::ignore = consume();
             }
