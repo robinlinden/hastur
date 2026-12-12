@@ -23,6 +23,10 @@ class Punycode {
 public:
     // https://datatracker.ietf.org/doc/html/rfc3492#section-6.2
     static constexpr std::optional<std::string> to_utf8(std::string_view encoded) {
+        if (encoded.size() > 4096) {
+            return std::nullopt;
+        }
+
         std::int32_t n = kInitialN;
         std::int32_t i = 0;
         std::int32_t bias = kInitialBias;
@@ -94,6 +98,10 @@ public:
 
     // https://datatracker.ietf.org/doc/html/rfc3492#section-6.3
     static constexpr std::optional<std::string> to_punycode(std::u32string_view input) {
+        if (input.size() > 4096) {
+            return std::nullopt;
+        }
+
         std::string out;
 
         char32_t n = kInitialN;

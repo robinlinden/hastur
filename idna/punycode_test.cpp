@@ -116,6 +116,13 @@ int main() {
         a.expect_eq(idna::Punycode::to_utf8("-\xF0").has_value(), false); //
     });
 
+    s.add_test("input size limit", [](etest::IActions &a) {
+        std::u32string input(4097, U'a');
+        a.expect_eq(idna::Punycode::to_punycode(input).has_value(), false);
+        std::string also_input(4097, 'a');
+        a.expect_eq(idna::Punycode::to_utf8(also_input).has_value(), false);
+    });
+
     // Other functionality.
     s.constexpr_test("uppercase punycode", [](etest::IActions &a) {
         // Same as (P) Maji<de>Koi<suru>5<byou><mae>, but with the punycode capitalized.
