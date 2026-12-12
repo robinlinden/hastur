@@ -23,9 +23,9 @@ class Punycode {
 public:
     // https://datatracker.ietf.org/doc/html/rfc3492#section-6.2
     static constexpr std::optional<std::string> to_utf8(std::string_view encoded) {
-        int n = kInitialN;
-        int i = 0;
-        int bias = kInitialBias;
+        std::int32_t n = kInitialN;
+        std::int32_t i = 0;
+        std::int32_t bias = kInitialBias;
         std::u32string output{};
 
         if (auto last_delimiter = encoded.find_last_of(kDelimiter); last_delimiter != std::string_view::npos) {
@@ -43,9 +43,9 @@ public:
 
         auto input = encoded.begin();
         while (input != encoded.end()) {
-            int oldi = i;
-            int w = 1;
-            for (int k = kBase; true; k += kBase) {
+            std::int32_t oldi = i;
+            std::int32_t w = 1;
+            for (std::int32_t k = kBase; true; k += kBase) {
                 if (input == encoded.end()) {
                     return std::nullopt;
                 }
@@ -57,7 +57,7 @@ public:
 
                 // TODO(robinlinden): Fail on overflow.
                 i += digit * w;
-                int t = [&] {
+                std::int32_t t = [&] {
                     if (k <= bias) {
                         return kTMin;
                     }
@@ -77,8 +77,8 @@ public:
                 w *= kBase - t;
             }
 
-            bias = adapt(i - oldi, static_cast<int>(output.size()) + 1, oldi == 0);
-            n += i / (static_cast<int>(output.size()) + 1);
+            bias = adapt(i - oldi, static_cast<std::int32_t>(output.size()) + 1, oldi == 0);
+            n += i / (static_cast<std::int32_t>(output.size()) + 1);
             i %= output.size() + 1;
             output.insert(output.begin() + i, n);
             i += 1;
@@ -97,8 +97,8 @@ public:
         std::string out;
 
         char32_t n = kInitialN;
-        int delta = 0;
-        int bias = kInitialBias;
+        std::int32_t delta = 0;
+        std::int32_t bias = kInitialBias;
         std::size_t h = 0;
 
         for (std::uint32_t c : input) {
@@ -122,7 +122,7 @@ public:
             }
 
             // TODO(robinlinden): Fail on overflow.
-            delta += (m - n) * static_cast<int>(h + 1);
+            delta += (m - n) * static_cast<std::int32_t>(h + 1);
             n = m;
 
             for (auto c : input) {
@@ -132,9 +132,9 @@ public:
                 }
 
                 if (c == n) {
-                    int q = delta;
-                    for (int k = kBase;; k += kBase) {
-                        int t = [&] {
+                    std::int32_t q = delta;
+                    for (std::int32_t k = kBase;; k += kBase) {
+                        std::int32_t t = [&] {
                             if (k <= bias) {
                                 return kTMin;
                             }
@@ -155,7 +155,7 @@ public:
                     }
 
                     out.push_back(digit_to_char(q));
-                    bias = adapt(delta, static_cast<int>(h + 1), h == b);
+                    bias = adapt(delta, static_cast<std::int32_t>(h + 1), h == b);
                     delta = 0;
                     ++h;
                 }
@@ -171,13 +171,13 @@ public:
 private:
     // Parameter values for Punycode
     // https://datatracker.ietf.org/doc/html/rfc3492#section-5
-    static constexpr int kBase = 36;
-    static constexpr int kTMin = 1;
-    static constexpr int kTMax = 26;
-    static constexpr int kSkew = 38;
-    static constexpr int kDamp = 700;
-    static constexpr int kInitialBias = 72;
-    static constexpr int kInitialN = 128;
+    static constexpr std::int32_t kBase = 36;
+    static constexpr std::int32_t kTMin = 1;
+    static constexpr std::int32_t kTMax = 26;
+    static constexpr std::int32_t kSkew = 38;
+    static constexpr std::int32_t kDamp = 700;
+    static constexpr std::int32_t kInitialBias = 72;
+    static constexpr std::int32_t kInitialN = 128;
 
     static constexpr char32_t kHighestBasicCodePoint = 0x10FFFF;
 
@@ -185,7 +185,7 @@ private:
 
     static constexpr char32_t kDelimiter = '-';
 
-    static constexpr std::optional<int> digit_value(char32_t cp) {
+    static constexpr std::optional<std::int32_t> digit_value(char32_t cp) {
         if (cp >= 'A' && cp <= 'Z') {
             return cp - 'A';
         }
@@ -211,11 +211,11 @@ private:
     }
 
     // https://datatracker.ietf.org/doc/html/rfc3492#section-6.1
-    static constexpr int adapt(int delta, int numpoints, bool firsttime) {
+    static constexpr std::int32_t adapt(std::int32_t delta, std::int32_t numpoints, bool firsttime) {
         delta = firsttime ? delta / kDamp : delta / 2;
         delta += delta / numpoints;
 
-        int k = 0;
+        std::int32_t k = 0;
         while (delta > ((kBase - kTMin) * kTMax) / 2) {
             delta /= kBase - kTMin;
             k += kBase;
