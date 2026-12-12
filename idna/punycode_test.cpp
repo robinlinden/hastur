@@ -8,6 +8,7 @@
 #include "unicode/util.h"
 
 #include <cassert>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -114,6 +115,48 @@ int main() {
 
     s.constexpr_test("non-ascii after separator", [](etest::IActions &a) {
         a.expect_eq(idna::Punycode::to_utf8("-\xF0").has_value(), false); //
+    });
+
+    s.add_test("decoded weight overflow", [](etest::IActions &a) {
+        std::string input(std::numeric_limits<int>::digits / 3 + 2, '9');
+        a.expect_eq(idna::Punycode::to_utf8(input).has_value(), false);
+    });
+
+    s.add_test("decoded index addition overflow", [](etest::IActions &a) {
+        a.expect_eq(idna::Punycode::to_utf8("9999999r").has_value(), false); //
+    });
+
+    s.add_test("decoded code point addition overflow", [](etest::IActions &a) {
+        a.expect_eq(idna::Punycode::to_utf8("w416146o").has_value(), false); //
+    });
+
+    s.constexpr_test("decoded invalid code point", [](etest::IActions &a) {
+        a.expect_eq(idna::Punycode::to_utf8("a1").has_value(), false); //
+    });
+
+    s.add_test("encoded delta multiplication overflow", [](etest::IActions &a) {
+        std::u32string input(2046, U'a');
+        input.push_back(0x100880);
+        a.expect_eq(idna::Punycode::to_punycode(input).has_value(), false);
+    });
+
+    s.add_test("encoded delta multiplication overflow at maximum code point", [](etest::IActions &a) {
+        std::u32string input(2048, U'a');
+        input.push_back(0x10FFFF);
+        a.expect_eq(idna::Punycode::to_punycode(input).has_value(), false);
+    });
+
+    s.add_test("encoded delta increment overflow", [](etest::IActions &a) {
+        std::u32string input(1927, U'a');
+        input.push_back(1113968);
+        a.expect_eq(idna::Punycode::to_punycode(input).has_value(), false);
+    });
+
+    s.add_test("encoded delta addition overflow", [](etest::IActions &a) {
+        std::u32string input{129};
+        input.append(2045, U'a');
+        input.push_back(1049218);
+        a.expect_eq(idna::Punycode::to_punycode(input).has_value(), false);
     });
 
     s.add_test("input size limit", [](etest::IActions &a) {

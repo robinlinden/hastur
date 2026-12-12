@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -59,8 +60,17 @@ public:
                     return std::nullopt;
                 }
 
-                // TODO(robinlinden): Fail on overflow.
-                i += digit * w;
+                auto increment = checked_multiply(digit, w);
+                if (!increment.has_value()) {
+                    return std::nullopt;
+                }
+
+                auto next_i = checked_add(i, *increment);
+                if (!next_i.has_value()) {
+                    return std::nullopt;
+                }
+
+                i = *next_i;
                 std::int32_t t = [&] {
                     if (k <= bias) {
                         return kTMin;
@@ -77,15 +87,26 @@ public:
                     break;
                 }
 
-                // TODO(robinlinden): Fail on overflow.
-                w *= kBase - t;
+                // Can't fail due to earlier error-handling.
+                auto next_w = checked_multiply(w, kBase - t);
+                assert(next_w.has_value());
+                w = *next_w;
             }
 
             bias = adapt(i - oldi, static_cast<std::int32_t>(output.size()) + 1, oldi == 0);
-            n += i / (static_cast<std::int32_t>(output.size()) + 1);
+            auto next_n = checked_add(n, i / (static_cast<std::int32_t>(output.size()) + 1));
+            if (!next_n.has_value()) {
+                return std::nullopt;
+            }
+
+            n = *next_n;
             i %= output.size() + 1;
             output.insert(output.begin() + i, n);
-            i += 1;
+
+            // Can't fail due to the input size limit.
+            auto next_i = checked_add(i, 1);
+            assert(next_i.has_value());
+            i = *next_i;
         }
 
         return unicode_to_utf8(output);
@@ -129,14 +150,30 @@ public:
                 }
             }
 
-            // TODO(robinlinden): Fail on overflow.
-            delta += (m - n) * static_cast<std::int32_t>(h + 1);
+            // Not possible due to the input size limit.
+            assert(h + 1 <= static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()));
+
+            auto encoded_delta = checked_multiply(static_cast<std::int32_t>(m - n), static_cast<std::int32_t>(h + 1));
+            if (!encoded_delta.has_value()) {
+                return std::nullopt;
+            }
+
+            auto next_delta = checked_add(delta, *encoded_delta);
+            if (!next_delta.has_value()) {
+                return std::nullopt;
+            }
+
+            delta = *next_delta;
             n = m;
 
             for (auto c : input) {
                 if (c < n) {
-                    // TODO(robinlinden): Fail on overflow.
-                    ++delta;
+                    auto incremented_delta = checked_add(delta, 1);
+                    if (!incremented_delta.has_value()) {
+                        return std::nullopt;
+                    }
+
+                    delta = *incremented_delta;
                 }
 
                 if (c == n) {
@@ -169,7 +206,10 @@ public:
                 }
             }
 
-            ++delta;
+            // Can't fail due to earlier error-handling.
+            auto incremented_delta = checked_add(delta, 1);
+            assert(incremented_delta.has_value());
+            delta = *incremented_delta;
             ++n;
         }
 
@@ -207,6 +247,75 @@ private:
         }
 
         return std::nullopt;
+    }
+
+    static constexpr std::uint32_t magnitude(std::int32_t value) {
+        if (value >= 0) {
+            return static_cast<std::uint32_t>(value);
+        }
+
+        return static_cast<std::uint32_t>(-(value + 1)) + 1;
+    }
+
+    // TODO(robinlinden): Switch to things like std::ckd_add, and std::ckd_mul when available.
+    static constexpr std::optional<std::int32_t> checked_add(std::int32_t lhs, std::int32_t rhs) {
+        auto lhs_magnitude = magnitude(lhs);
+        auto rhs_magnitude = magnitude(rhs);
+        constexpr auto kPositiveLimit = static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max());
+        constexpr auto kNegativeLimit = magnitude(std::numeric_limits<std::int32_t>::min());
+
+        if ((lhs < 0) == (rhs < 0)) {
+            auto limit = lhs < 0 ? kNegativeLimit : kPositiveLimit;
+            if (rhs_magnitude > limit - lhs_magnitude) {
+                return std::nullopt;
+            }
+
+            return from_magnitude(lhs_magnitude + rhs_magnitude, lhs < 0);
+        }
+
+        if (lhs_magnitude >= rhs_magnitude) {
+            return from_magnitude(lhs_magnitude - rhs_magnitude, lhs < 0);
+        }
+
+        return from_magnitude(rhs_magnitude - lhs_magnitude, rhs < 0);
+    }
+
+    static constexpr std::optional<std::int32_t> checked_multiply(std::int32_t lhs, std::int32_t rhs) {
+        auto lhs_magnitude = magnitude(lhs);
+        auto rhs_magnitude = magnitude(rhs);
+        bool negative = (lhs < 0) != (rhs < 0);
+        constexpr auto kPositiveLimit = static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max());
+        constexpr auto kNegativeLimit = magnitude(std::numeric_limits<std::int32_t>::min());
+        auto limit = negative ? kNegativeLimit : kPositiveLimit;
+
+        if (rhs_magnitude != 0 && lhs_magnitude > limit / rhs_magnitude) {
+            return std::nullopt;
+        }
+
+        return from_magnitude(lhs_magnitude * rhs_magnitude, negative);
+    }
+
+    static constexpr std::optional<std::int32_t> from_magnitude(std::uint32_t value, bool negative) {
+        constexpr auto kPositiveLimit = static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max());
+        constexpr auto kNegativeLimit = magnitude(std::numeric_limits<std::int32_t>::min());
+
+        if (negative) {
+            if (value > kNegativeLimit) {
+                return std::nullopt;
+            }
+
+            if (value == kNegativeLimit) {
+                return std::numeric_limits<std::int32_t>::min();
+            }
+
+            return -static_cast<std::int32_t>(value);
+        }
+
+        if (value > kPositiveLimit) {
+            return std::nullopt;
+        }
+
+        return static_cast<std::int32_t>(value);
     }
 
     static constexpr char digit_to_char(std::uint32_t digit) {
