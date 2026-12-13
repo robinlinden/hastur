@@ -82,6 +82,12 @@ bazel_dep(name = "rules_fuzzing")  # Apache-2.0
 archive_override(
     module_name = "rules_fuzzing",
     integrity = "sha256-fROnjp7bH2MJOt7HXhbEfiuXU4K4kR/FO3LyNV/NChY=",
+    patch_cmds = [
+        # Work around -Werror'd warning when building w/ Clang 23:
+        # honggfuzz/libhfuzz/instrument.c:606:30: error: variable
+        # 'guards_initialized' set but not used [-Werror,-Wunused-but-set-global]
+        "sed -i'' -e '/-Werror/d' honggfuzz.BUILD",
+    ],
     strip_prefix = "rules_fuzzing-%s" % RULES_FUZZING_VERSION,
     url = "https://github.com/bazel-contrib/rules_fuzzing/archive/refs/tags/v{0}.tar.gz".format(RULES_FUZZING_VERSION),
 )
