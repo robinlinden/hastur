@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023-2025 Robin Lindén <dev@robinlinden.eu>
+// SPDX-FileCopyrightText: 2023-2026 Robin Lindén <dev@robinlinden.eu>
 //
 // SPDX-License-Identifier: BSD-2-Clause
 
@@ -15,7 +15,6 @@ namespace html {
 
 struct ParserOptions {
     bool scripting{false};
-    bool include_comments{false};
 };
 
 struct Callbacks {

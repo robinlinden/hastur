@@ -11,14 +11,10 @@
 extern "C" int LLVMFuzzerTestOneInput(std::uint8_t const *data, std::size_t size);
 
 extern "C" int LLVMFuzzerTestOneInput(std::uint8_t const *data, std::size_t size) {
-    std::ignore = html::parse({reinterpret_cast<char const *>(data), size},
-            {
-                    .include_comments = true,
-            });
+    std::ignore = html::parse({reinterpret_cast<char const *>(data), size});
     std::ignore = html::parse({reinterpret_cast<char const *>(data), size},
             {
                     .scripting = true,
-                    .include_comments = true,
             });
     return 0;
 }

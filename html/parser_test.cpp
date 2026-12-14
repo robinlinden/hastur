@@ -400,7 +400,7 @@ int main() {
         a.expect_eq(head, dom::Element{"head"});
 
         auto const &body = std::get<dom::Element>(html.children.at(1));
-        a.expect_eq(body, dom::Element{"body"});
+        a.expect_eq(body, dom::Element{"body", {}, {dom::Comment{" hello "}}});
     });
 
     s.add_test("start tag after closing html", [](etest::IActions &a) {

@@ -48,7 +48,6 @@ ParseResult parse(std::string_view html, ParseOptions const &opts) {
             res.document,
             tokenizer,
             opts.scripting,
-            html::CommentMode::Keep,
             mode,
             open_elements,
             on_element_closed,

@@ -15,7 +15,6 @@
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
-#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <optional>
@@ -28,21 +27,15 @@
 
 namespace html {
 
-enum class CommentMode : std::uint8_t {
-    Keep,
-    Discard,
-};
-
 class Actions : public IActions {
 public:
     Actions(dom::Document &document,
             Tokenizer &tokenizer,
             bool scripting,
-            CommentMode comment_mode,
             InsertionMode &current_insertion_mode,
             std::vector<dom::Element *> &open_elements,
             std::function<void(dom::Element const &)> const &on_element_closed)
-        : document_{document}, tokenizer_{tokenizer}, scripting_{scripting}, comment_mode_{comment_mode},
+        : document_{document}, tokenizer_{tokenizer}, scripting_{scripting},
           current_insertion_mode_{current_insertion_mode}, open_elements_{open_elements},
           on_element_closed_{on_element_closed} {}
 
@@ -94,10 +87,6 @@ public:
     }
 
     void insert_element_for(CommentToken const &token) override {
-        if (comment_mode_ == CommentMode::Discard) {
-            return;
-        }
-
         if (open_elements_.empty()) {
             assert(std::get<dom::Element>(document_.html_node).children.empty());
             document_.pre_html_node_comments.push_back(dom::Comment{token.data});
@@ -341,7 +330,6 @@ private:
     Tokenizer &tokenizer_;
     bool scripting_;
     bool is_frameset_ok_{true};
-    CommentMode comment_mode_;
     InsertionMode original_insertion_mode_;
     InsertionMode &current_insertion_mode_;
     std::vector<dom::Element *> &open_elements_;

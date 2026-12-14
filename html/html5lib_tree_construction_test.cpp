@@ -157,25 +157,23 @@ int main(int argc, char **argv) {
         s.add_test(test.input, [=](etest::IActions &a) {
             if (test.scripting.value_or(Scripting::No) == Scripting::No) {
                 if (test.context.has_value()) {
-                    auto document = html::parse_fragment(
-                            *test.context, test.input, {.scripting = false, .include_comments = true}, {});
+                    auto document = html::parse_fragment(*test.context, test.input, {.scripting = false}, {});
                     a.expect_eq(to_string(document), test.expected_result);
                     return;
                 }
 
-                auto document = html::parse(test.input, {.scripting = false, .include_comments = true});
+                auto document = html::parse(test.input, {.scripting = false});
                 a.expect_eq(to_string(document), test.expected_result);
             }
 
             if (test.scripting.value_or(Scripting::Yes) == Scripting::Yes) {
                 if (test.context.has_value()) {
-                    auto document = html::parse_fragment(
-                            *test.context, test.input, {.scripting = true, .include_comments = true}, {});
+                    auto document = html::parse_fragment(*test.context, test.input, {.scripting = true}, {});
                     a.expect_eq(to_string(document), test.expected_result);
                     return;
                 }
 
-                auto document = html::parse(test.input, {.scripting = true, .include_comments = true});
+                auto document = html::parse(test.input, {.scripting = true});
                 a.expect_eq(to_string(document), test.expected_result);
             }
         });
