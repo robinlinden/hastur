@@ -44,7 +44,6 @@ using namespace std::literals;
 
 namespace url {
 // NOLINTBEGIN(misc-redundant-expression)
-// NOLINTBEGIN(bugprone-unchecked-optional-access)
 
 namespace {
 
@@ -688,6 +687,8 @@ void UrlParser::state_relative_slash() {
     } else if (c == '/') {
         state_ = ParserState::Authority;
     } else {
+        // We can only get here from state_relative, and that guarantees base_ is set.
+        assert(base_.has_value());
         url_.user = base_->user;
         url_.passwd = base_->passwd;
         url_.host = base_->host;
@@ -774,6 +775,8 @@ void UrlParser::state_authority() {
 
         state_ = ParserState::Host;
     } else {
+        // is_eof() takes an earlier branch, so this is always set here.
+        assert(c.has_value());
         buffer_ += *c;
     }
 }
@@ -856,6 +859,8 @@ void UrlParser::state_host() {
             inside_brackets_ = false;
         }
 
+        // is_eof() takes an earlier branch, so this is always set here.
+        assert(c.has_value());
         buffer_ += *c;
     }
 }
@@ -1026,6 +1031,8 @@ void UrlParser::state_file_host() {
             state_ = ParserState::PathStart;
         }
     } else {
+        // is_eof() takes an earlier branch, so this is always set here.
+        assert(c.has_value());
         buffer_ += *c;
     }
 }
@@ -1111,6 +1118,8 @@ void UrlParser::state_path() {
             validation_error(ValidationError::InvalidUrlUnit);
         }
 
+        // is_eof() takes an earlier branch, so this is always set here.
+        assert(c.has_value());
         buffer_ += percent_encode(*c, PercentEncodeSet::path);
     }
 }
@@ -1150,10 +1159,12 @@ void UrlParser::state_opaque_path() {
 // https://url.spec.whatwg.org/#query-state
 void UrlParser::state_query() {
     if (auto c = peek(); (!state_override_.has_value() && c == '#') || is_eof()) {
+        // All transitions to state_query also set url_.query to an empty string.
+        assert(url_.query.has_value());
         if (is_special_scheme(url_.scheme)) {
-            url_.query.value() += percent_encode(buffer_, PercentEncodeSet::special_query);
+            *url_.query += percent_encode(buffer_, PercentEncodeSet::special_query);
         } else {
-            url_.query.value() += percent_encode(buffer_, PercentEncodeSet::query);
+            *url_.query += percent_encode(buffer_, PercentEncodeSet::query);
         }
 
         buffer_.clear();
@@ -1174,6 +1185,8 @@ void UrlParser::state_query() {
             validation_error(ValidationError::InvalidUrlUnit);
         }
 
+        // We only get here if !is_eof(), so this is always set here.
+        assert(c.has_value());
         buffer_ += *c;
     }
 }
@@ -1191,7 +1204,11 @@ void UrlParser::state_fragment() {
             validation_error(ValidationError::InvalidUrlUnit);
         }
 
-        url_.fragment.value() += percent_encode(*c, PercentEncodeSet::fragment);
+        // We only get here if !is_eof(), so this is always set here.
+        assert(c.has_value());
+        // All transitions to state_fragment also set url_.fragment to an empty string.
+        assert(url_.fragment.has_value());
+        *url_.fragment += percent_encode(*c, PercentEncodeSet::fragment);
     }
 }
 
@@ -1726,6 +1743,5 @@ bool UrlParser::is_url_codepoint(std::uint32_t cp) const {
             || (cp >= 0x00a0 && cp <= 0x10fffd && !unicode::is_noncharacter(cp) && !unicode::is_surrogate(cp));
 }
 
-// NOLINTEND(bugprone-unchecked-optional-access)
 // NOLINTEND(misc-redundant-expression)
 } // namespace url
