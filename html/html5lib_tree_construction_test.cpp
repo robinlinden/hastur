@@ -159,22 +159,20 @@ int main(int argc, char **argv) {
                 if (test.context.has_value()) {
                     auto document = html::parse_fragment(*test.context, test.input, {.scripting = false}, {});
                     a.expect_eq(to_string(document), test.expected_result);
-                    return;
+                } else {
+                    auto document = html::parse(test.input, {.scripting = false});
+                    a.expect_eq(to_string(document), test.expected_result);
                 }
-
-                auto document = html::parse(test.input, {.scripting = false});
-                a.expect_eq(to_string(document), test.expected_result);
             }
 
             if (test.scripting.value_or(Scripting::Yes) == Scripting::Yes) {
                 if (test.context.has_value()) {
                     auto document = html::parse_fragment(*test.context, test.input, {.scripting = true}, {});
                     a.expect_eq(to_string(document), test.expected_result);
-                    return;
+                } else {
+                    auto document = html::parse(test.input, {.scripting = true});
+                    a.expect_eq(to_string(document), test.expected_result);
                 }
-
-                auto document = html::parse(test.input, {.scripting = true});
-                a.expect_eq(to_string(document), test.expected_result);
             }
         });
     }
