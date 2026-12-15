@@ -118,10 +118,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --assume-yes --no-install-recommends ${{ matrix.compiler }}-${{ matrix.version }} ${{ matrix.apt }} libx11-dev libxi-dev libxinerama-dev
-      - name: Install
-        run: |
-          sudo apt-get update
-          sudo apt-get install --assume-yes --no-install-recommends ${{ matrix.apt }} libx11-dev libxi-dev
       - uses: actions/cache@v6.1.0
         if: ${{ github.ref == 'refs/heads/master' }}
         with:
