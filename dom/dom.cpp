@@ -62,8 +62,8 @@ std::string to_string(Document const &document) {
     std::stringstream ss;
     ss << "#document";
 
-    if (!document.doctype.empty()) {
-        ss << "\n| <!DOCTYPE " << document.doctype;
+    if (document.doctype.has_value()) {
+        ss << "\n| <!DOCTYPE " << *document.doctype;
         if (!document.public_identifier.empty() || !document.system_identifier.empty()) {
             ss << " \"" << document.public_identifier << "\" \"" << document.system_identifier << '"';
         }

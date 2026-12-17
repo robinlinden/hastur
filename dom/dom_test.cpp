@@ -103,7 +103,7 @@ int main() {
         a.expect_eq(to_string(document), expected);
 
         // And with no doctype.
-        document.doctype.clear();
+        document.doctype.reset();
         a.expect_eq(to_string(document), R"(#document
 | <html>
 |   <head>

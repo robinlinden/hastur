@@ -149,11 +149,6 @@ int main(int argc, char **argv) {
     etest::Suite s;
 
     for (auto const &test : *tests) {
-        // TODO(robinlinden): Look into how we should treat missing doctype vs empty doctype.
-        if (test.input == "<!DOCTYPE >Hello" || test.input == "<!DOCTYPE>Hello") {
-            continue;
-        }
-
         s.add_test(test.input, [=](etest::IActions &a) {
             if (test.scripting.value_or(Scripting::No) == Scripting::No) {
                 if (test.context.has_value()) {

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -40,7 +41,7 @@ struct Element {
 };
 
 struct Document {
-    std::string doctype;
+    std::optional<std::string> doctype;
     std::string public_identifier;
     std::string system_identifier;
     std::vector<Comment> pre_html_node_comments;
