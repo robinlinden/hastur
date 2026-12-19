@@ -229,6 +229,8 @@ struct End {
 struct I32Const {
     static constexpr std::uint8_t kOpcode = 0x41;
     static constexpr std::string_view kMnemonic = "i32.const";
+    static constexpr NumericType kNumericType = NumericType::Const;
+
     std::int32_t value{};
     [[nodiscard]] bool operator==(I32Const const &) const = default;
 };
@@ -236,6 +238,8 @@ struct I32Const {
 struct I64Const {
     static constexpr std::uint8_t kOpcode = 0x42;
     static constexpr std::string_view kMnemonic = "i64.const";
+    static constexpr NumericType kNumericType = NumericType::Const;
+
     std::int64_t value{};
     [[nodiscard]] bool operator==(I64Const const &) const = default;
 };
@@ -243,6 +247,8 @@ struct I64Const {
 struct F32Const {
     static constexpr std::uint8_t kOpcode = 0x43;
     static constexpr std::string_view kMnemonic = "f32.const";
+    static constexpr NumericType kNumericType = NumericType::Const;
+
     float value{};
     [[nodiscard]] bool operator==(F32Const const &) const = default;
 };

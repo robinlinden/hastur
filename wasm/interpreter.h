@@ -173,17 +173,9 @@ public:
 
     // https://webassembly.github.io/spec/core/exec/instructions.html#numeric-instructions
     // t.const c
-    std::expected<void, Trap> interpret(instructions::I32Const const &v) {
-        stack.emplace_back(v.value);
-        return {};
-    }
-
-    std::expected<void, Trap> interpret(instructions::I64Const const &v) {
-        stack.emplace_back(v.value);
-        return {};
-    }
-
-    std::expected<void, Trap> interpret(instructions::F32Const const &v) {
+    template<typename T>
+    requires(T::kNumericType == instructions::NumericType::Const)
+    std::expected<void, Trap> interpret(T const &v) {
         stack.emplace_back(v.value);
         return {};
     }
