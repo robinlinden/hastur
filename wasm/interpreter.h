@@ -183,7 +183,6 @@ public:
     template<typename T>
     requires(T::kNumericType == instructions::NumericType::Relop)
     std::expected<void, Trap> interpret(T const &) {
-        // TODO(robinlinden): trap.
         assert(stack.size() >= 2);
         auto rhs = std::get<typename T::NumType>(stack.back());
         stack.pop_back();
