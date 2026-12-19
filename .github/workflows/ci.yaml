@@ -208,7 +208,9 @@ jobs:
         run: bazel coverage ... ${{ matrix.bazel }} --copt=-DNDEBUG
       # clang 21 coverage has a lot of problems w/ boringssl:
       # lcov: ERROR: "external/boringssl/crypto/conf/internal.h":30:  function conf.c:lh_CONF_VALUE_insert found on line but no corresponding 'line' coverage data point.  Cannot derive function end line.
-      - run: lcov --ignore-errors inconsistent --summary bazel-out/_coverage/_coverage_report.dat
+      # We sometimes get negative coverage in asio for some reason:
+      # lcov: ERROR: "bazel-out/_coverage/_coverage_report.dat":56184: Unexpected negative line hit count '-1' for "external/asio+/asio/include/asio/detail/op_queue.hpp":110
+      - run: lcov --ignore-errors inconsistent,negative --summary bazel-out/_coverage/_coverage_report.dat
       # codecov-cli is from https://github.com/codecov/codecov-cli
       - name: Upload
         run: |
