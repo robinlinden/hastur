@@ -933,7 +933,7 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return InFrameset{};
     }
 
-    // TODO(robinlinden): Most things.
+    // TODO(robinlinden): End-of-file token.
 
     if (end != nullptr && end->tag_name == "body") {
         if (!has_element_in_scope(a, "body")) {
@@ -1008,8 +1008,6 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return AfterBody{}.process(mode_override, token);
     }
 
-    // TODO(robinlinden): Most things.
-
     static constexpr auto kClosesPElements = std::to_array<std::string_view>({
             "address",
             "article",
@@ -1083,7 +1081,7 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return {};
     }
 
-    // TODO(robinlinden): Most things.
+    // TODO(robinlinden): Form start tag.
 
     if (start != nullptr && start->tag_name == "li") {
         a.set_frameset_ok(false);
@@ -1144,7 +1142,28 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return {};
     }
 
-    // TODO(robinlinden): Most things.
+    if (start != nullptr && start->tag_name == "plaintext") {
+        if (has_element_in_button_scope(a, "p")) {
+            close_a_p_element();
+        }
+
+        a.insert_element_for(*start);
+        a.set_tokenizer_state(State::Plaintext);
+        return {};
+    }
+
+    if (start != nullptr && start->tag_name == "button") {
+        if (has_element_in_scope(a, "button")) {
+            // Parse error.
+            generate_implied_end_tags(a, std::nullopt);
+            pop_past(a, "button");
+        }
+
+        a.reconstruct_active_formatting_elements();
+        a.insert_element_for(*start);
+        a.set_frameset_ok(false);
+        return {};
+    }
 
     static constexpr auto kClosingTags = std::to_array<std::string_view>({
             "address",
@@ -1190,7 +1209,17 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return {};
     }
 
-    // TODO(robinlinden): Most things.
+    // TODO(robinlinden): Form end tag.
+
+    if (end != nullptr && end->tag_name == "p") {
+        if (!has_element_in_button_scope(a, "p")) {
+            // Parse error.
+            a.insert_element_for(StartTagToken{.tag_name = "p"});
+        }
+
+        close_a_p_element();
+        return {};
+    }
 
     if (end != nullptr && end->tag_name == "li") {
         if (!has_element_in_list_item_scope(a, "li")) {
@@ -1242,7 +1271,9 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return {};
     }
 
-    // TODO(robinlinden): Most things.
+    // Consider the sarcasm tag handled.
+
+    // TODO(robinlinden): a start tags.
 
     static constexpr auto kFormattingElements = std::to_array<std::string_view>({
             "b",
@@ -1483,7 +1514,8 @@ std::optional<InsertionMode> InBody::process(IActions &a, Token const &token) {
         return {};
     }
 
-    // TODO(robinlinden): Most things.
+    // TODO(robinlinden): math start tags.
+    // TODO(robinlinden): svg start tags.
 
     if (start != nullptr) {
         static constexpr auto kIgnoredStartTags = std::to_array<std::string_view>({
