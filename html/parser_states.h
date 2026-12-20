@@ -60,14 +60,12 @@ using InsertionMode = std::variant<Initial,
         AfterBody,
         InFrameset,
         AfterFrameset,
-        AfterAfterBody
-        // AfterAfterFrameset
-        >;
+        AfterAfterBody,
+        AfterAfterFrameset>;
 
 struct InSelect {};
 struct InSelectInTable {};
 struct InTemplate {};
-struct AfterAfterFrameset {};
 
 [[nodiscard]] InsertionMode appropriate_insertion_mode(IActions &);
 
@@ -147,6 +145,10 @@ struct AfterFrameset {
 };
 
 struct AfterAfterBody {
+    std::optional<InsertionMode> process(IActions &, Token const &);
+};
+
+struct AfterAfterFrameset {
     std::optional<InsertionMode> process(IActions &, Token const &);
 };
 

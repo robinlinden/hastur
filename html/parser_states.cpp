@@ -2171,8 +2171,42 @@ std::optional<InsertionMode> InFrameset::process(IActions &a, Token const &token
 }
 
 // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-afterframeset
-// Incomplete.
-std::optional<InsertionMode> AfterFrameset::process(IActions &, Token const &) {
+std::optional<InsertionMode> AfterFrameset::process(IActions &a, Token const &token) {
+    if (is_boring_whitespace(token)) {
+        a.insert_character(std::get<CharacterToken>(token));
+        return {};
+    }
+
+    if (auto const *comment = std::get_if<CommentToken>(&token)) {
+        a.insert_element_for(*comment);
+        return {};
+    }
+
+    // TODO(robinlinden): processing instruction token nonsense.
+
+    if (std::holds_alternative<DoctypeToken>(token)) {
+        // Parse error.
+        return {};
+    }
+
+    auto const *start = std::get_if<StartTagToken>(&token);
+    if (start != nullptr && start->tag_name == "html") {
+        return InBody{}.process(a, token);
+    }
+
+    if (auto const *end = std::get_if<EndTagToken>(&token); end != nullptr && end->tag_name == "html") {
+        return AfterAfterFrameset{};
+    }
+
+    if (start != nullptr && start->tag_name == "noframes") {
+        return InHead{}.process(a, token);
+    }
+
+    if (std::holds_alternative<EndOfFileToken>(token)) {
+        return {};
+    }
+
+    // Parse error.
     return {};
 }
 
@@ -2185,6 +2219,12 @@ std::optional<InsertionMode> AfterAfterBody::process(IActions &a, Token const &t
 
     auto mode_override = current_insertion_mode_override(a, InBody{});
     return InBody{}.process(mode_override, token).value_or(InBody{});
+}
+
+// https://html.spec.whatwg.org/multipage/parsing.html#the-after-after-frameset-insertion-mode
+// Incomplete.
+std::optional<InsertionMode> AfterAfterFrameset::process(IActions &, Token const &) {
+    return {};
 }
 
 } // namespace html
