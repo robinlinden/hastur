@@ -16,13 +16,13 @@ cc_library(
     ),
     hdrs = glob(["*.h"]),
     copts = HASTUR_COPTS + PTHREAD_OPTS,
-    implementation_deps = ["//net"],
     linkopts = PTHREAD_OPTS,
     visibility = ["//visibility:public"],
     deps = [
         "//uri",
         "//util:string",
     ],
+    implementation_deps = ["//net"],
 )
 
 [cc_fuzz_test(

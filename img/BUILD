@@ -38,8 +38,8 @@ cc_library(
     srcs = ["png.cpp"],
     hdrs = ["png.h"],
     copts = HASTUR_COPTS,
-    implementation_deps = ["@libpng"],
     visibility = ["//visibility:public"],
+    implementation_deps = ["@libpng"],
 )
 
 cc_library(

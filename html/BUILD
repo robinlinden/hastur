@@ -12,12 +12,12 @@ cc_library(
     ),
     hdrs = glob(["*.h"]),
     copts = HASTUR_COPTS,
+    visibility = ["//visibility:public"],
+    deps = ["//dom"],
     implementation_deps = [
         "//unicode:util",
         "//util:string",
     ],
-    visibility = ["//visibility:public"],
-    deps = ["//dom"],
 )
 
 [cc_test(

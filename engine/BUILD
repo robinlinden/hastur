@@ -12,15 +12,6 @@ cc_library(
     srcs = ["engine.cpp"],
     hdrs = ["engine.h"],
     copts = HASTUR_COPTS + PTHREAD_OPTS,
-    implementation_deps = [
-        "//archive:brotli",
-        "//archive:zlib",
-        "//archive:zstd",
-        "//html",
-        "//js",
-        "//util:string",
-        "@spdlog",
-    ],
     linkopts = PTHREAD_OPTS,
     visibility = ["//visibility:public"],
     deps = [
@@ -32,6 +23,15 @@ cc_library(
         "//type",
         "//type:naive",
         "//uri",
+    ],
+    implementation_deps = [
+        "//archive:brotli",
+        "//archive:zlib",
+        "//archive:zstd",
+        "//html",
+        "//js",
+        "//util:string",
+        "@spdlog",
     ],
 )
 

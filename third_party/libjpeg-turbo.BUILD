@@ -166,11 +166,11 @@ cc_library(
     name = "libjpeg-turbo",
     srcs = JPEG_SOURCES + JPEG_INTERNAL_HDRS,
     hdrs = JPEG_HDRS,
+    strip_include_prefix = "src",
+    textual_hdrs = JPEG_C_INCLUDES,
+    visibility = ["//visibility:public"],
     implementation_deps = [
         ":jpeg12",
         ":jpeg16",
     ],
-    strip_include_prefix = "src",
-    textual_hdrs = JPEG_C_INCLUDES,
-    visibility = ["//visibility:public"],
 )

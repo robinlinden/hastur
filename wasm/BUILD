@@ -13,8 +13,8 @@ cc_library(
     ),
     hdrs = glob(["*.h"]),
     copts = HASTUR_COPTS,
-    implementation_deps = ["//util:variant"],
     visibility = ["//visibility:public"],
+    implementation_deps = ["//util:variant"],
 )
 
 [cc_test(

@@ -12,15 +12,15 @@ cc_library(
     ),
     hdrs = glob(["*.h"]),
     copts = HASTUR_COPTS,
-    implementation_deps = [
-        "@spdlog",
-    ],
     visibility = ["//visibility:public"],
     deps = [
         "//css",
         "//dom",
         "//gfx",
         "//util:string",
+    ],
+    implementation_deps = [
+        "@spdlog",
     ],
 )
 

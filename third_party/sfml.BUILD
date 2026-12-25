@@ -103,7 +103,6 @@ cc_library(
     # TODO(robinlinden): Make nicer.
     copts = ["-Iexternal/sfml+/src/"],
     defines = SFML_DEFINES,
-    implementation_deps = [":sf_glad"],
     linkopts = select({
         "@platforms//os:linux": [
             "-lX11",
@@ -134,6 +133,7 @@ cc_library(
         ],
         "@platforms//os:windows": [],
     }),
+    implementation_deps = [":sf_glad"],
 )
 
 objc_library(
@@ -162,7 +162,6 @@ objc_library(
         "-std=c++2b",
     ],
     defines = SFML_DEFINES,
-    implementation_deps = [":sf_glad"],
     includes = ["include/"],
     linkopts = ["-ObjC"],
     non_arc_srcs = glob([
@@ -183,6 +182,7 @@ objc_library(
         ":system",
         ":system_private_hdrs",
     ],
+    implementation_deps = [":sf_glad"],
 )
 
 cc_library(
@@ -197,7 +197,6 @@ cc_library(
     # TODO(robinlinden): Make nicer.
     copts = ["-Iexternal/sfml+/src/"],
     defines = SFML_DEFINES,
-    implementation_deps = [":sf_glad"],
     linkopts = select({
         "@platforms//os:linux": ["-lX11"],
         "@platforms//os:macos": [],
@@ -213,4 +212,5 @@ cc_library(
         "@stb//:image",
         "@stb//:image_write",
     ],
+    implementation_deps = [":sf_glad"],
 )

@@ -61,6 +61,11 @@ cc_library(
     ],
     hdrs = ["url.h"],
     copts = HASTUR_COPTS,
+    tags = [
+        "no-asan",
+        "no-cross",
+    ],
+    visibility = ["//visibility:public"],
     implementation_deps = [
         ":ip_serialization",
         ":percent_encode",
@@ -71,11 +76,6 @@ cc_library(
         "@icu//:common",
         "@icu//:icudata",
     ],
-    tags = [
-        "no-asan",
-        "no-cross",
-    ],
-    visibility = ["//visibility:public"],
 )
 
 cc_test(

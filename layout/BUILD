@@ -9,10 +9,6 @@ cc_library(
     ),
     hdrs = glob(["*.h"]),
     copts = HASTUR_COPTS,
-    implementation_deps = [
-        "//util:string",
-        "@spdlog",
-    ],
     visibility = ["//visibility:public"],
     deps = [
         "//css",
@@ -21,6 +17,10 @@ cc_library(
         "//style",
         "//type",
         "//type:naive",
+    ],
+    implementation_deps = [
+        "//util:string",
+        "@spdlog",
     ],
 )
 
