@@ -1,5 +1,5 @@
 [general]
-ignore=body-is-missing
+ignore=body-is-missing,body-min-length
 regex-style-search=true
 
 # TODO(robinlinden): Better way of documenting and setting this up.
