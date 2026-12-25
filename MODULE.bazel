@@ -26,12 +26,12 @@ archive_override(
 )
 
 # https://github.com/bazelbuild/rules_cc
-RULES_CC_VERSION = "0.2.28"
+RULES_CC_VERSION = "0.2.31"
 
 bazel_dep(name = "rules_cc")  # Apache-2.0
 archive_override(
     module_name = "rules_cc",
-    integrity = "sha256-DFE0b+Xn0u4LZKZmI98HU7uzZYd+b4W4WQ6N5wRIYz4=",
+    integrity = "sha256-4ZIsGNoqO4UUpF2cCG7YQEaMk7j/FEnyW7g3AGczcp4=",
     strip_prefix = "rules_cc-%s" % RULES_CC_VERSION,
     url = "https://github.com/bazelbuild/rules_cc/releases/download/{0}/rules_cc-{0}.tar.gz".format(RULES_CC_VERSION),
 )
@@ -51,12 +51,12 @@ archive_override(
 )
 
 # https://github.com/bazelbuild/rules_python
-RULES_PYTHON_VERSION = "2.5.1"
+RULES_PYTHON_VERSION = "2.5.2"
 
 bazel_dep(name = "rules_python")  # Apache-2.0
 archive_override(
     module_name = "rules_python",
-    integrity = "sha256-aTdZ3zHnzS76RDeCB6fUh8QBRdMqVIeABa9H3uJ773I=",
+    integrity = "sha256-ROmIsBKHO0fHEPU7/NVh4CP5BBfrKZHaYc+SBeLxb2o=",
     strip_prefix = "rules_python-%s" % RULES_PYTHON_VERSION,
     url = "https://github.com/bazelbuild/rules_python/releases/download/{0}/rules_python-{0}.tar.gz".format(RULES_PYTHON_VERSION),
 )
@@ -291,13 +291,13 @@ archive_override(
 # =========================================================
 
 # https://github.com/chriskohlhoff/asio
-ASIO_VERSION = "1-38-2"
+ASIO_VERSION = "1-40-0"
 
 bazel_dep(name = "asio")  # BSL-1.0
 archive_override(
     module_name = "asio",
     build_file = "//third_party:asio.BUILD",
-    integrity = "sha256-nyZI+kg+WKa/hI2XDuDqZQyhntd2nfpSDtT3uNJ68ds=",
+    integrity = "sha256-gEpGUEFvY7501CnOHOctOd+UCe2K9KsjNGGTVh/1u5c=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "asio")
@@ -310,12 +310,12 @@ EOF""",
 )
 
 # https://github.com/google/boringssl
-BORINGSSL_VERSION = "0.20261105.0"
+BORINGSSL_VERSION = "0.20261208.0"
 
 bazel_dep(name = "boringssl")  # OpenSSL + ISC
 archive_override(
     module_name = "boringssl",
-    integrity = "sha256-LfKyh/NAaj0vf1Hcy4LP+932z5gYEejtz//o+/AsOsQ=",
+    integrity = "sha256-Qi+OlFMQ37IQBSEzViNzkQhQFEDrLr3vwLto8GCmlfY=",
     patch_cmds = [
         # We don't run boringssl's benchmarks, so let's avoid this dependency.
         "sed -i'' -e /google_benchmark/d MODULE.bazel",
@@ -340,12 +340,12 @@ archive_override(
     url = "https://github.com/google/brotli/archive/%s.tar.gz" % BROTLI_VERSION,
 )
 
-# HEAD, last updated 2025-04-24.
+# HEAD, last updated 2026-12-25.
 # https://github.com/googlefonts/opensans
 http_file(
     name = "opensans",  # OFL-1.1
     integrity = "sha256-xTrO6i3PW0CYCZwMTQoGHRfheKBJMXtCpCKxqff461k=",
-    url = "https://github.com/googlefonts/opensans/raw/bd7e37632246368c60fdcbd374dbf9bad11969b6/fonts/ttf/OpenSans-Regular.ttf",
+    url = "https://github.com/googlefonts/opensans/raw/6cbc400d4855abee59d85c4ed871d510399bce7b/fonts/ttf/OpenSans-Regular.ttf",
 )
 
 # https://github.com/freetype/freetype
@@ -537,13 +537,13 @@ EOF""",
 )
 
 # https://github.com/libjpeg-turbo/libjpeg-turbo
-LIBJPEG_TURBO_VERSION = "3.2.1"
+LIBJPEG_TURBO_VERSION = "3.2.2"
 
 bazel_dep(name = "libjpeg-turbo")  # BSD-3-Clause AND IJG
 archive_override(
     module_name = "libjpeg-turbo",
     build_file = "//third_party:libjpeg-turbo.BUILD",
-    integrity = "sha256-wnrXKmjaFRF3kpqpaa53Oi2lrCr5zpRgeTFP2sjOzn8=",
+    integrity = "sha256-bUfCtWeQRRwRinpdapBceg8MpRunrer1Mh9XbZXtOFo=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "libjpeg-turbo")
@@ -683,12 +683,12 @@ EOF""",
 
 # https://github.com/KhronosGroup/Vulkan-Headers
 # https://github.com/KhronosGroup/Vulkan-Hpp
-VULKAN_TAG = "1.4.369"
+VULKAN_TAG = "1.4.372"
 
 archive_override(
     module_name = "vulkan",
     build_file = "//third_party:vulkan.BUILD",
-    integrity = "sha256-pjxu/G9hHkaqg9ZZRzmNVIpxjToyB157IjipMLOkLO0=",
+    integrity = "sha256-g2t7V3lyu8eyY6D0JHHa43Y/c7HJk2wHmVq/U9qqoYI=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "vulkan")
@@ -704,7 +704,7 @@ bazel_dep(name = "vulkan_hpp")  # Apache-2.0
 archive_override(
     module_name = "vulkan_hpp",
     build_file = "//third_party:vulkan_hpp.BUILD",
-    integrity = "sha256-DbLlvF6MHfe/j+TUokDzRQ/zHV/fcvKwIVlkWeduRh8=",
+    integrity = "sha256-BcqN/eQW1LPedqc5kVPzKaQDGkKFdWCCSp0hfWE/ruU=",
     patch_cmds = [
         """cat <<EOF >MODULE.bazel
 module(name = "vulkan_hpp")
@@ -716,13 +716,13 @@ EOF""",
     url = "https://github.com/KhronosGroup/Vulkan-Hpp/archive/v%s.tar.gz" % VULKAN_TAG,
 )
 
-# HEAD, last updated at 2026-11-29.
+# HEAD, last updated at 2026-12-25.
 # https://github.com/web-platform-tests/wpt/blob/master/url/resources/urltestdata.json
-WPT_REVISION = "d29e99bec8fbf722fda01122834433e967427c6d"
+WPT_REVISION = "db49fbe837e09ba20962e232f6cd5c5085e5cde3"
 
 http_file(
     name = "wpt_urltestdata",
-    integrity = "sha256-JLg7fS8bKdBBgiyLBVyU+WHKp6KE6vAZ0NXgQNe9S+8=",
+    integrity = "sha256-OjsomWmzJ6eAHGLMBQAaRBu0uKzWTvM8S4t2HwRkCvM=",
     url = "https://raw.githubusercontent.com/web-platform-tests/wpt/%s/url/resources/urltestdata.json" % WPT_REVISION,
 )
 
