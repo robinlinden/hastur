@@ -175,7 +175,7 @@ constexpr std::optional<std::uint8_t> utf8_character_byte_count(char first_byte)
         return 3;
     }
 
-    if ((b & 0b1110'0000) == 0b1100'0000) {
+    if (b >= 0xC2 && (b & 0b1110'0000) == 0b1100'0000) {
         return 2;
     }
 

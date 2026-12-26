@@ -134,14 +134,28 @@ int main() {
     s.add_test("utf8_code_point_byte_count", [](etest::IActions &a) {
         a.expect_eq(utf8_character_byte_count('\0'), 1);
         a.expect_eq(utf8_character_byte_count('\x7F'), 1);
+
+        // Overlong encodings.
+        a.expect_eq(utf8_character_byte_count('\xC0'), std::nullopt);
+        a.expect_eq(utf8_character_byte_count('\xC1'), std::nullopt);
+
         a.expect_eq(utf8_character_byte_count('\xC2'), 2);
         a.expect_eq(utf8_character_byte_count('\xDF'), 2);
+
+        // Continuation bytes.
+        for (std::uint32_t byte = 0x80; byte <= 0xBF; ++byte) {
+            a.expect_eq(utf8_character_byte_count(static_cast<char>(byte)), std::nullopt);
+        }
+
         a.expect_eq(utf8_character_byte_count('\xE0'), 3);
         a.expect_eq(utf8_character_byte_count('\xEF'), 3);
         a.expect_eq(utf8_character_byte_count('\xF0'), 4);
         a.expect_eq(utf8_character_byte_count('\xF4'), 4);
-        a.expect_eq(utf8_character_byte_count('\xF5'), std::nullopt);
-        a.expect_eq(utf8_character_byte_count('\xFF'), std::nullopt);
+
+        // Too-large values, or 5/6-byte sequences.
+        for (std::uint32_t byte = 0xF5; byte <= 0xFF; ++byte) {
+            a.expect_eq(utf8_character_byte_count(static_cast<char>(byte)), std::nullopt);
+        }
     });
 
     s.add_test("CodePointView", [](etest::IActions &a) {
