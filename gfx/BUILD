@@ -11,9 +11,9 @@ cc_library(
         "icanvas.h",
     ],
     copts = HASTUR_COPTS,
-    implementation_deps = ["//util:string"],
     visibility = ["//visibility:public"],
     deps = ["//geom"],
+    implementation_deps = ["//util:string"],
 )
 
 genrule(
@@ -45,12 +45,12 @@ cc_library(
         "opengl_shader.h",
     ],
     copts = HASTUR_COPTS,
-    implementation_deps = ["@glad2"],
     visibility = ["//visibility:public"],
     deps = [
         ":gfx",
         "//geom",
     ],
+    implementation_deps = ["@glad2"],
 )
 
 cc_library(
@@ -62,7 +62,6 @@ cc_library(
     ],
     hdrs = ["sfml_canvas.h"],
     copts = HASTUR_COPTS,
-    implementation_deps = ["@sfml//:system"],
     tags = ["no-cross"],
     visibility = ["//visibility:public"],
     deps = [
@@ -71,6 +70,7 @@ cc_library(
         "//type:sfml",
         "@sfml//:graphics",
     ],
+    implementation_deps = ["@sfml//:system"],
 )
 
 [cc_test(

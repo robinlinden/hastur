@@ -6,14 +6,14 @@ cc_library(
     srcs = ["tui.cpp"],
     hdrs = ["tui.h"],
     copts = HASTUR_COPTS,
+    visibility = ["//visibility:public"],
+    deps = ["//layout"],
     implementation_deps = [
         "//css",
         "//style",
         "@ftxui//:dom",
         "@ftxui//:screen",
     ],
-    visibility = ["//visibility:public"],
-    deps = ["//layout"],
 )
 
 cc_test(

@@ -19,7 +19,7 @@ def xfail_test(
         visibility = ["//visibility:private"],
         testonly = True,
         tags = tags,
-        **kwargs
+        **kwargs,
     )
 
     sh_test(

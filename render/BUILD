@@ -6,16 +6,16 @@ cc_library(
     srcs = ["render.cpp"],
     hdrs = ["render.h"],
     copts = HASTUR_COPTS,
-    implementation_deps = [
-        "//css",
-        "//dom",
-        "//style",
-    ],
     visibility = ["//visibility:public"],
     deps = [
         "//geom",
         "//gfx",
         "//layout",
+    ],
+    implementation_deps = [
+        "//css",
+        "//dom",
+        "//style",
     ],
 )
 
