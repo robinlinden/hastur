@@ -22,6 +22,10 @@ constexpr std::optional<std::uint8_t> utf8_byte_count(std::uint32_t code_point) 
         return std::uint8_t{1};
     }
 
+    if (code_point >= 0xd800 && code_point <= 0xdfff) {
+        return std::nullopt;
+    }
+
     if (code_point <= 0x7ff) {
         return std::uint8_t{2};
     }

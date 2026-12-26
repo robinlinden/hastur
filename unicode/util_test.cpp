@@ -31,6 +31,8 @@ int main() {
         a.expect_eq(utf8_byte_count(0x100000), 4);
         a.expect_eq(utf8_byte_count(0x10ffff), 4);
 
+        a.expect_eq(utf8_byte_count(0xd800), std::nullopt);
+        a.expect_eq(utf8_byte_count(0xdfff), std::nullopt);
         a.expect_eq(utf8_byte_count(0x110000), std::nullopt);
     });
 
@@ -47,6 +49,8 @@ int main() {
 
         a.expect_eq(to_utf8(0x10348), "𐍈"sv);
 
+        a.expect_eq(to_utf8(0xd800), std::nullopt);
+        a.expect_eq(to_utf8(0xdfff), std::nullopt);
         a.expect_eq(to_utf8(0x110000), std::nullopt);
     });
 
