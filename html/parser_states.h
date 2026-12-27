@@ -30,8 +30,6 @@ struct InColumnGroup;
 struct InTableBody;
 struct InRow;
 struct InCell;
-struct InSelect;
-struct InSelectInTable;
 struct InTemplate;
 struct AfterBody;
 struct InFrameset;
@@ -54,8 +52,6 @@ using InsertionMode = std::variant<Initial,
         InTableBody,
         InRow,
         InCell,
-        // InSelect,
-        // InSelectInTable,
         // InTemplate,
         AfterBody,
         InFrameset,
@@ -63,8 +59,6 @@ using InsertionMode = std::variant<Initial,
         AfterAfterBody,
         AfterAfterFrameset>;
 
-struct InSelect {};
-struct InSelectInTable {};
 struct InTemplate {};
 
 [[nodiscard]] InsertionMode appropriate_insertion_mode(IActions &);
