@@ -275,9 +275,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # TODO(robinlinden): Investigate why the GUI isn't happy in the macOS-26 CI.
-          - os: macos-26
-            skip-gui: true
           - os: xcode-27
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -293,7 +290,6 @@ jobs:
           echo "<html><body><h1>Example</h1><p>This is an example page.</p></body></html>" >example.html
           bazelisk run browser:tui file://$(pwd)/example.html
       - run: bazelisk run browser -- --exit-after-load file://$(pwd)/example.html
-        if: ${{ !matrix.skip-gui }}
 
   windows:
     strategy:
