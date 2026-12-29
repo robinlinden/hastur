@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021-2025 Robin Lindén <dev@robinlinden.eu>
+// SPDX-FileCopyrightText: 2021-2026 Robin Lindén <dev@robinlinden.eu>
 //
 // SPDX-License-Identifier: BSD-2-Clause
 
@@ -261,8 +261,15 @@ void style_tree_impl(StyledNode &current, css::StyleSheet const &stylesheet, css
         return;
     }
 
-    current.children.reserve(element->children.size());
+    auto const non_comment_child_count = std::ranges::count_if(
+            element->children, [](auto const &child) { return !std::holds_alternative<dom::Comment>(child); });
+
+    current.children.reserve(non_comment_child_count);
     for (auto const &child : element->children) {
+        if (std::holds_alternative<dom::Comment>(child)) {
+            continue;
+        }
+
         auto &child_node = current.children.emplace_back(child);
         child_node.parent = &current;
         style_tree_impl(child_node, stylesheet, ctx);
