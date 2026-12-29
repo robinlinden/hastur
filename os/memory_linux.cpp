@@ -35,7 +35,7 @@ static constexpr auto kScrubByte = 0x2A;
 namespace os {
 
 ExecutableMemory::~ExecutableMemory() {
-    if (memory_ != nullptr && munmap(memory_, size_) != 0) {
+    if (memory_ != nullptr && munmap(memory_, size_ + kUbsanOverreadWorkaroundSize) != 0) {
         std::abort();
     }
 }
@@ -56,8 +56,8 @@ std::optional<ExecutableMemory> ExecutableMemory::allocate_containing(std::span<
     std::memset(memory, kScrubByte, kUbsanOverreadWorkaroundSize);
     std::memcpy(memory + kUbsanOverreadWorkaroundSize, data.data(), data.size());
 
-    if (mprotect(memory, data.size(), PROT_READ | PROT_EXEC) != 0) {
-        if (munmap(memory, data.size()) != 0) {
+    if (mprotect(memory, actual_size, PROT_READ | PROT_EXEC) != 0) {
+        if (munmap(memory, actual_size) != 0) {
             std::abort();
         }
 
