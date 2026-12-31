@@ -99,6 +99,10 @@ struct Url {
 
     [[nodiscard]] Origin origin() const;
 
+    // Parses the query as application/x-www-form-urlencoded, preserving the
+    // order of and any repeated keys in the query.
+    [[nodiscard]] std::vector<std::pair<std::string, std::string>> query_pairs() const;
+
     [[nodiscard]] constexpr bool includes_credentials() const { return !user.empty() || !passwd.empty(); }
     [[nodiscard]] constexpr bool has_opaque_path() const { return std::holds_alternative<std::string>(path); }
 

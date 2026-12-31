@@ -32,6 +32,7 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -323,6 +324,39 @@ Origin Url::origin() const {
 
     // Return a new opaque origin
     return Origin{"", Host{}, std::nullopt, std::nullopt, true};
+}
+
+// https://url.spec.whatwg.org/#urlencoded-parsing
+std::vector<std::pair<std::string, std::string>> Url::query_pairs() const {
+    std::vector<std::pair<std::string, std::string>> pairs;
+
+    if (!query.has_value()) {
+        return pairs;
+    }
+
+    for (auto const sequence : *query | std::views::split('&')) {
+        std::string_view const part{sequence};
+
+        if (part.empty()) {
+            continue;
+        }
+
+        auto const separator = part.find('=');
+        std::string name{part.substr(0, separator)};
+        std::string value;
+
+        if (separator != std::string_view::npos) {
+            value = part.substr(separator + 1);
+        }
+
+        // The URL parser encodes spaces as %20, but form data uses '+' for spaces.
+        std::ranges::replace(name, '+', ' ');
+        std::ranges::replace(value, '+', ' ');
+
+        pairs.emplace_back(percent_decode(name), percent_decode(value));
+    }
+
+    return pairs;
 }
 
 void UrlParser::validation_error(ValidationError err) const {
