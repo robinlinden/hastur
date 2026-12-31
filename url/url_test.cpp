@@ -21,6 +21,8 @@
 
 namespace {
 
+using QueryPairs = std::vector<std::pair<std::string, std::string>>;
+
 struct ParseResult {
     std::optional<url::Url> url;
     std::vector<url::ValidationError> errors;
@@ -221,6 +223,79 @@ int main() {
 
         a.expect_eq(url->serialize(),
                 "https://www.youtube.com/watch?v=2g5xkLqIElUlist=PLHwvDXmNUa92NlFPooY1P5tfDo4T85ORzindex=3");
+    });
+
+    s.add_test("URL query pairs: no query", [](etest::IActions &a) {
+        auto const [url, errors] = parse_url("https://example.com/path");
+        auto const [fragment_url, fragment_errors] = parse_url("https://example.com/path#fragment");
+        auto const [empty_url, empty_errors] = parse_url("https://example.com/path?");
+
+        a.require(url.has_value());
+        a.require(fragment_url.has_value());
+        a.require(empty_url.has_value());
+        a.expect(errors.empty());
+        a.expect(fragment_errors.empty());
+        a.expect(empty_errors.empty());
+        a.expect(url->query_pairs().empty());
+        a.expect(fragment_url->query_pairs().empty());
+        a.expect_eq(empty_url->query, "");
+        a.expect(empty_url->query_pairs().empty());
+    });
+
+    s.add_test("URL query pairs: single parameter", [](etest::IActions &a) {
+        auto const [url, errors] = parse_url("https://example.com/search?q=hastur");
+
+        a.require(url.has_value());
+        a.expect(errors.empty());
+        a.expect_eq(url->query_pairs(), QueryPairs{{"q", "hastur"}});
+    });
+
+    s.add_test("URL query pairs: multiple parameters", [](etest::IActions &a) {
+        auto const [url, errors] = parse_url("https://example.com/search?q=hastur&lang=en&page=2");
+
+        a.require(url.has_value());
+        a.expect(errors.empty());
+        a.expect_eq(url->query_pairs(), QueryPairs{{"q", "hastur"}, {"lang", "en"}, {"page", "2"}});
+    });
+
+    s.add_test("URL query pairs: repeated keys and empty values", [](etest::IActions &a) {
+        auto const [url, errors] = parse_url("https://example.com/?tag=a&tag=b&empty=&flag&&=value");
+
+        a.require(url.has_value());
+        a.expect(errors.empty());
+        a.expect_eq(
+                url->query_pairs(), QueryPairs{{"tag", "a"}, {"tag", "b"}, {"empty", ""}, {"flag", ""}, {"", "value"}});
+    });
+
+    s.add_test("URL query pairs: separators and extra equals signs", [](etest::IActions &a) {
+        auto const [url, errors] = parse_url("https://example.com/?a=b=c&d=e;f=g&?h=i");
+
+        a.require(url.has_value());
+        a.expect(errors.empty());
+        a.expect_eq(url->query_pairs(), QueryPairs{{"a", "b=c"}, {"d", "e;f=g"}, {"?h", "i"}});
+    });
+
+    s.add_test("URL query pairs: percent-decoding and plus signs", [](etest::IActions &a) {
+        auto const [url, errors] = parse_url(
+                "https://example.com/"
+                "?name=hello+world&plus=a%2Bb&space=a%20b&key%26=value%3D&utf8=%E2%9C%93");
+
+        a.require(url.has_value());
+        a.expect(errors.empty());
+        a.expect_eq(url->query_pairs(),
+                QueryPairs{{"name", "hello world"},
+                        {"plus", "a+b"},
+                        {"space", "a b"},
+                        {"key&", "value="},
+                        {"utf8", "\xE2\x9C\x93"}});
+    });
+
+    s.add_test("URL query pairs: invalid percent-encoding is left as-is", [](etest::IActions &a) {
+        auto const parsed = parse_url("https://example.com/?a=%&b=%2&c=%GG&d=%25&e=100%25");
+
+        a.require(parsed.url.has_value());
+        a.expect_eq(parsed.url->query_pairs(),
+                QueryPairs{{"a", "%"}, {"b", "%2"}, {"c", "%GG"}, {"d", "%"}, {"e", "100%"}});
     });
 
     s.add_test("URL parsing: Welsh", [](etest::IActions &a) {
