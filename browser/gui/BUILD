@@ -31,6 +31,7 @@ cc_library(
     tags = ["no-cross"],
     visibility = ["//visibility:public"],
     deps = [
+        "//browser:fragment",
         "//css",
         "//dom",
         "//engine",

@@ -111,7 +111,7 @@ private:
     void on_page_loaded();
     void on_layout_updated();
 
-    void navigate();
+    void navigate(bool force_reload = false);
     void layout();
 
     void navigate_back();

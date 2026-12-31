@@ -4,6 +4,7 @@
 
 #include "browser/gui/app.h"
 
+#include "browser/fragment.h"
 #include "css/style_sheet.h"
 #include "dom/dom.h"
 #include "dom/xpath.h"
@@ -627,7 +628,7 @@ int App::run() {
     return 0;
 }
 
-void App::navigate() {
+void App::navigate(bool force_reload) {
     window_.setIcon({16, 16}, kBrowserIcon.data());
     auto uri = [this] {
         if (maybe_page_) {
@@ -644,6 +645,24 @@ void App::navigate() {
     }
 
     spdlog::info("Navigating to '{}'", uri->uri);
+
+    if (!force_reload && maybe_page_) {
+        auto const *layout = page().layout.has_value() ? &*page().layout : nullptr;
+        auto fragment_navigation = browser::navigate_fragment(
+                page().uri, *uri, page().dom, layout, static_cast<int>(window_.getSize().y / scale_));
+        if (fragment_navigation) {
+            spdlog::info("Navigating within the document to fragment '{}'", uri->fragment);
+            browse_history_.push(*uri);
+            page().uri = *uri;
+            url_buf_ = uri->uri;
+            if (fragment_navigation->scroll_offset.has_value()) {
+                scroll(*fragment_navigation->scroll_offset - scroll_offset_y_);
+            }
+
+            return;
+        }
+    }
+
     browse_history_.push(*uri);
     ongoing_loads_.clear();
     pending_loads_.clear();
@@ -687,7 +706,7 @@ void App::reload() {
     }
 
     url_buf_ = (**maybe_page_).uri.uri;
-    navigate();
+    navigate(true);
 }
 
 void App::on_navigation_failure(protocol::ErrorCode err) {
@@ -764,6 +783,14 @@ void App::on_page_loaded() {
     }
 
     on_layout_updated();
+
+    // The page might have been loaded with a fragment in its URL.
+    auto const *layout = page().layout.has_value() ? &*page().layout : nullptr;
+    auto fragment_navigation = browser::navigate_fragment(
+            page().uri, page().uri, page().dom, layout, static_cast<int>(window_.getSize().y / scale_));
+    if (fragment_navigation && fragment_navigation->scroll_offset.has_value()) {
+        scroll(*fragment_navigation->scroll_offset - scroll_offset_y_);
+    }
 }
 
 void App::on_layout_updated() {
